@@ -1,0 +1,12 @@
+{
+  "name": "avalorie-world",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "test:banco": "bash tests/banco.sh"
+  },
+  "engines": { "node": ">=20" }
+}

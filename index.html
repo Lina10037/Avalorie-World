@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Avalorie World</title>
+<meta name="claude:search" content="Mundo de jogos 2D ilustrado, em português, com tema de festa de fim de ano. A pessoa cria um @ e um personagem, passeia por uma vila com estátua, barracas, palco e segredos, e entra por um portal em seis jogos: plataforma, especial da meia-noite, voo de balão, corrida de carro, cuidado de pets e dedução social. Funciona no teclado e no toque.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1633">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Crie seu personagem, passeie pela Vila de Avalorie e jogue os modos do Canal Avalorie.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+<canvas id="game" aria-label="Área do jogo"></canvas>
+<div id="vig"></div>
+
+<!-- ===== HUD ===== -->
+<div id="hud">
+  <div class="hl"><canvas id="face" width="128" height="128"></canvas><div><div id="hearts"></div><div id="hname"></div><div class="purse"><canvas class="cn" width="48" height="48"></canvas><span id="hcoins">0</span></div></div></div>
+  <div class="hc"><div id="score">0</div><div id="bar"><i></i><canvas id="barlogo" width="64" height="64"></canvas></div><div id="combo"></div></div>
+  <div class="hv"><button id="room" class="pill glass" data-act="room" aria-label="Trocar de sala"></button><span id="secs" class="pill glass"></span><span id="clk" class="pill glass"></span></div>
+  <div class="hr"><button class="ico glass" data-act="mute" aria-label="Desligar som"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.300a8 8 0 0 1 0 11.400"/><path class="x" d="m16 9.500 5 5m0-5-5 5"/></svg></button><button class="ico glass" data-act="pause" aria-label="Pausar"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.200" height="14" rx="1.800"/><rect x="13.800" y="5" width="4.200" height="14" rx="1.800"/></svg></button></div>
+</div>
+<div id="mini"><b id="mt"></b><span id="ms"></span><div class="mb"><i></i></div><div class="mn"><i></i></div></div>
+<div id="bossbar">Relógio Gigante<div><i></i></div></div>
+<div id="banner"><b></b><span></span></div>
+<div id="cap"></div>
+<div id="pola"><canvas width="372" height="300"></canvas>Momento Épico!</div>
+<button id="cta" class="btn main" data-act="stage"></button>
+<button id="act" class="btn glass"></button>
+
+<div id="petui"><div class="pt glass"><b id="petname"></b><span id="petlove"></span><div id="petbars"></div></div><div class="pbt"><div id="petacts"><button class="btn main" data-pet="alimentar">Alimentar</button><button class="btn main" data-pet="limpar">Dar banho</button><button class="btn main" data-pet="brincar">Brincar</button><button class="btn main" data-pet="dormir">Dormir</button><button class="btn main" data-pet="carinho">Carinho</button></div><div id="petlist"></div></div></div>
+<div id="impb"><button id="bkill" class="btn">Tirar de cena</button><button id="bsab" class="btn">Sabotar</button></div>
+
+<!-- ===== Toque ===== -->
+<div id="touch">
+  <div id="joy" aria-label="Direcional"><i></i></div>
+  <button class="tb" id="tatk" aria-label="Atacar"><svg viewBox="0 0 24 24" fill="#fff8e7"><path d="m12 2 2.300 6.400L21 6.500l-3.700 5.500 3.700 5.500-6.700-1.900L12 22l-2.300-6.400L3 17.500 6.700 12 3 6.500l6.700 1.900z"/></svg></button>
+  <button class="tb" id="tjump" aria-label="Pular"><svg viewBox="0 0 24 24" fill="none" stroke="#fff8e7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13.500 7-7 7 7M12 7v12"/></svg></button>
+</div>
+<div id="itembox"><button id="swap" class="glass" aria-label="Trocar consumível"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></button><button id="item" class="glass" aria-label="Usar consumível"><canvas width="96" height="96"></canvas><b>0</b></button></div>
+
+<div id="endcap">“A gente conseguiu... obrigado por trazer a gente até aqui.”</div>
+<div id="endtitle"><canvas id="endlogo" width="280" height="280"></canvas><b>CANAL AVALORIE • FELIZ 2027</b></div>
+
+<!-- ===== Conta e personagem ===== -->
+<section id="acct" class="screen"><div class="panel glass wide">
+  <div class="cre"><div class="cprev"><canvas id="cprev" width="520" height="640"></canvas></div><div class="cform">
+    <div class="ttl2"><canvas class="lg" width="160" height="160"></canvas><h1>Avalorie World</h1></div>
+    <form id="fac" autocomplete="off">
+      <div class="tabs2" id="actabs"><button type="button" data-ac="new" aria-selected="true">Criar conta</button><button type="button" data-ac="in" aria-selected="false">Entrar</button></div>
+      <label for="uh">Seu @</label><div class="at"><span>@</span><input id="uh" maxlength="18" placeholder="seu_nome" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username"></div>
+      <div id="pwbox"><label for="up">Senha</label><input id="up" type="password" maxlength="72" placeholder="6 caracteres ou mais" autocomplete="current-password"><p class="hint">Não use a senha do seu e-mail ou do YouTube.</p></div>
+      <div id="locals"></div>
+      <button class="btn main" id="acgo">Continuar</button><p id="acmsg" role="alert"></p>
+    </form>
+    <form id="fch"><div id="copts"></div><div class="row"><button class="btn main" style="flex:1">Entrar na vila</button><button type="button" class="btn soft" id="crnd">Sortear</button></div></form>
+  </div></div>
+</div></section>
+
+<!-- ===== Portal ===== -->
+<section id="portal" class="screen"><div class="panel glass xl"><div class="ph"><h2>Portal de Jogos</h2><button class="ico glass" data-act="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="pb"><div id="pcards"></div></div></div></section>
+
+<section id="mainset" class="screen"><div class="panel glass wide"><div class="ph" style="padding:0 0 12px"><h2>Jogo Principal</h2><button class="ico glass" data-act="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="tabs2" id="mtabs"><button type="button" data-mm="solo" aria-selected="true">Solo</button><button type="button" data-mm="dupla" aria-selected="false">Dupla por @</button></div>
+  <div class="cards" role="radiogroup" aria-label="Personagem">
+    <button type="button" class="card glass" role="radio" data-hero="G"><canvas width="420" height="400"></canvas><b>Gabriella</b><span>Onda de Confete</span></button>
+    <button type="button" class="card glass" role="radio" data-hero="L"><canvas width="420" height="400"></canvas><b>Luiz Fernando</b><span>Flash de Fogos</span></button></div>
+  <form id="fduo" autocomplete="off"><p class="hint" id="duoh"></p><label for="duo">Convidar pelo @</label><div class="row"><div class="at" style="flex:1 1 180px"><span>@</span><input id="duo" maxlength="18" placeholder="amigo" autocapitalize="none" autocorrect="off" spellcheck="false"></div><button class="btn main" id="duob">Convidar</button></div><p id="duom" role="status"></p></form>
+  <button class="btn main" id="solo" data-act="solo">Começar a jornada</button></div></section>
+
+<section id="impset" class="screen"><div class="panel glass"><h2>Quem é o Impostor?</h2><p>Faça as tarefas, observe quem anda sozinho e vote na reunião da claquete. Os outros lugares da sala são de jogadores simulados.</p><label for="impn">Pessoas na sala: <output id="impo">7</output></label><input id="impn" type="range" min="4" max="10" value="7"><button class="btn main" data-act="impgo">Entrar na sala</button><button class="btn soft" data-act="close">Voltar</button></div></section>
+<section id="meetg" class="screen"><div class="panel glass xl"><h2 id="meett">Reunião</h2><div class="meet"><div id="meetlog"></div><div><div id="meetb"></div><button class="btn soft" id="skip">Pular voto</button></div></div><p id="meetc" role="status"></p></div></section>
+<div id="task"><div class="glass"><h3 id="taskn"></h3><p id="taskd"></p><div id="taskb"></div><button class="tiny" id="taskx">Cancelar</button></div></div>
+
+<section id="shop" class="screen"><div class="panel glass"><div class="ph"><h2>Loja Avalorie</h2><div class="purse"><canvas class="cn" width="48" height="48"></canvas><span class="wal">0</span></div><button class="ico glass" data-act="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="tabs" role="tablist"></div><div class="pb"><div id="goods"></div></div></div></section>
+<section id="rank" class="screen"><div class="panel glass"><div class="ph"><h2>Mural de Rankings</h2><button class="ico glass" data-act="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="tabs" id="rtabs" role="tablist"></div><div class="pb"><div class="pod"></div><ol class="rk"></ol><p id="rkst"></p></div></div></section>
+
+<section id="pause" class="screen"><div class="panel glass"><h2>Pausa</h2><button class="btn main" data-act="resume">Continuar</button><button class="btn soft vl" data-act="edit">Meu personagem</button><button class="btn soft" data-act="rank">Rankings</button><button class="btn soft nv" data-act="vila">Voltar à vila</button><button class="btn soft vl" data-act="room">Trocar de sala</button><button class="btn soft" data-act="full">Tela cheia</button><button class="btn soft vl" data-act="account">Trocar de conta</button>
+  <div class="set"><label for="ctl">Controles</label><select id="ctl"><option value="auto">Auto</option><option value="pc">PC (teclado)</option><option value="mobile">Mobile (toque)</option></select><label class="ck"><input type="checkbox" id="tapw"> Tocar no chão para andar na vila</label><label for="mp3">Música do show (MP3, só neste aparelho)</label><input type="file" id="mp3" accept="audio/mpeg,.mp3"></div>
+  <details><summary>Simulador do criador</summary><div class="set"><label for="simt">Data e hora</label><select id="simt"></select><div class="simb"><button class="btn soft" data-act="simp2">Simular Convite P2 (@)</button><button class="btn soft" data-act="simfull">Simular Sala Cheia / Nova Sala</button><button class="btn soft" data-act="simnpc">Simular NPC Ocupado</button><button class="btn soft" data-act="preview">Preview Ponte</button></div></div></details>
+  <button class="tiny" data-act="reset">Resetar progresso</button><p class="keys" id="keys"></p></div></section>
+
+<section id="over" class="screen"><div class="panel glass"><h2 id="ovt">Quase lá!</h2><p id="ovp"></p><div class="big" id="ovs">0</div><button class="btn main" data-act="again">Tentar de novo</button><button class="btn soft" data-act="cont" id="contb">Continuar</button><div class="row"><button class="btn soft" style="flex:1" data-act="shop" id="ovshop">Loja</button><button class="btn soft" style="flex:1" data-act="vila">Voltar à vila</button></div></div></section>
+<section id="result" class="screen"><div class="panel glass"><h2 id="rst"></h2><p id="rsp"></p><div class="big" id="rss"></div><p id="rsr"></p><div id="aur"><canvas width="300" height="330"></canvas><div><b>Traje Aurora 2027 é seu!</b><span>Exclusivo de quem chegou ao abraço. Vista em Meu personagem ou na aba Trajes.</span></div></div><button class="btn main" data-act="replay" id="rsb">Jogar de novo</button><button class="btn soft" data-act="rank">Ver rankings</button><button class="btn soft" data-act="vila">Voltar à vila</button></div></section>
+
+<div id="dlg" role="dialog" aria-live="polite"><div class="glass"><canvas id="dface" width="160" height="160"></canvas><div><b id="dname"></b><p id="dtxt"></p><div id="dopt"></div></div></div></div>
+<div id="inv" role="alertdialog"><div class="glass"><canvas width="140" height="140"></canvas><div><b id="invt"></b><p id="invp"></p><div class="row"><button class="btn main" id="invy">Aceitar</button><button class="btn soft" id="invn">Agora não</button></div></div></div></div>
+<div id="toast" class="glass" role="status"></div>
+<div id="load"><canvas class="lg" width="256" height="256"></canvas>Acendendo as luzes da vila...</div>
+
+<script src="src/config.js"></script>
+<script src="src/core/engine.js"></script>
+<script src="src/core/store.js"></script>
+<script src="src/core/clock.js"></script>
+<script src="src/art/scenes.js"></script>
+<script src="src/art/heroes.js"></script>
+<script src="src/art/avatar.js"></script>
+<script src="src/core/audio.js"></script>
+<script src="src/net/net.js"></script>
+<script src="src/games/principal/world.js"></script>
+<script src="src/games/principal/play.js"></script>
+<script src="src/games/principal/coop.js"></script>
+<script src="src/games/principal/render.js"></script>
+<script src="src/games/pet.js"></script>
+<script src="src/games/dia0101.js"></script>
+<script src="src/games/corrida.js"></script>
+<script src="src/games/impostor.js"></script>
+<script src="src/vila/vila.js"></script>
+<script src="src/ui/shop.js"></script>
+<script src="src/ui/ranking.js"></script>
+<script src="src/ui/account.js"></script>
+<script src="src/ui/screens.js"></script>
+<script src="src/ui/input.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
