@@ -113,6 +113,7 @@ function faceState() { const p = P, q = (G.t * .29) % 1, F = { blink: q > .965 ?
 
 /* ---------- Quadro completo ---------- */
 function render() {
+  if (SHOW.on) return SHOW.draw(ctx); if (G.mode === 'vila') return drawVila(ctx, G.dt || .016);
   const g = ctx, t = G.t, A = G.from, B = G.scene, m = smooth(G.mixT), aA = m >= 1 ? 0 : m < .5 ? 1 : 2 - 2 * m, aB = min(1, m * 2), S = SCN[B], two = m < 1 && A !== B;
   if (!built[B]) ensureScene(B, 1); if (two && !built[A]) ensureScene(A, 1);
   g.setTransform(V.k, 0, 0, V.k, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
@@ -133,15 +134,14 @@ function render() {
   let x = L - 600; const seg = (a, b) => { if (b < L || a > Rr) return; if (two && A !== 5) drawGroundSeg(g, A, a, b, B === 5 ? 1 : aA); if (B !== 5) drawGroundSeg(g, B, a, b, two ? aB : 1); else if (!two) drawGroundSeg(g, f.gs, a, b, 1); };
   for (const q of gs) { seg(x, q.a); x = q.b; } if (f) { seg(x, f.x0 + 6); seg(f.BX + f.L - 6, Rr + 600); } else seg(x, Rr + 600);
   for (const q of gs) if (vis(q.a, q.b - q.a)) { capEdge(g, q.a, -1); capEdge(g, q.b, 1); }
-  if (G.mode === 'vila') drawVilaBack(g, vis);
   for (const it of G.items) if (it.k !== 'portal' ? vis(it.x - 100, (it.w || 0) + 200) : vis(it.x - 200, 400)) drawItem(g, it);
   for (const q of G.plats) if (!q.inv && vis(q.x, q.w)) { const pi = f ? f.gs : B; if (q.mv) glow(g, q.x + q.w / 2, q.y + 34, 60, '#8fe3ff', .4); g.drawImage(platSprite(pi, q.w), q.x - 10, q.y - 8, q.w + 20, 70); }
   for (const c of G.pick) if (vis(c.x)) drawPick(g, c);
   for (const e of G.ens) if (vis(e.x)) drawFoe(g, e);
   if (G.boss) drawBoss(g, G.boss); if (G.dron) drawAssist(g, G.dron); drawParts(g, 0);
-  if (COOP && !f) drawPeer(g, S); drawPlayer(g, S); if (G.mode === 'vila') drawVilaFront(g, vis); for (const w of G.waves) drawWave(g, w); for (const s of G.shots) drawShot(g, s);
+  if (COOP && !f) drawPeer(g, S); drawPlayer(g, S); for (const w of G.waves) drawWave(g, w); for (const s of G.shots) drawShot(g, s);
   if (f) drawBridge(g, f, 1); drawParts(g, 1); g.restore();
-  if (B !== 5) bokeh(g, S.light); if (P.flash > 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(255,250,232,${P.flash * .12})`; g.fillRect(0, 0, canvas.width, canvas.height); }
+  if (G.mode !== 'especial' && B !== 5) { g.save(); drawRain(g, V.w, V.h, G.dt || .016, V.gy); g.restore(); } if (B !== 5) bokeh(g, S.light); if (P.flash > 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(255,250,232,${P.flash * .12})`; g.fillRect(0, 0, canvas.width, canvas.height); }
   if (G.state === 'play') drawTalk(g);
 }
 function drawPlayer(g, S) {
@@ -172,7 +172,8 @@ function frontPair(g, S, f, who, oth, fit) {
 
 /* ---------- Câmera ---------- */
 function updCamera(dt) {
+  if (G.mode === 'vila') return;
   const f = G.fin; if (f) { const tx = f.BX - V.w / 2, near = P.x > f.x0 - 300; f.cam = near ? min(1, (f.cam || 0) + dt * .16) : 0; const run = P.x - V.w * .4; f.cs = f.cs ?? G.cx; G.cx = f.cam > 0 ? damp(G.cx, tx, .3 + f.cam * 1.7, dt) : damp(G.cx, run, 4, dt); const low = V.ch < 500; G.cy = damp(G.cy, f.cam > 0 ? (low ? -46 : -14) : 0, 1.2, dt); G.z = damp(G.z, f.st === 'hug' ? (V.portrait ? 1.16 : low ? 1.06 : 1.22) : 1, .5, dt); return; }
-  G.z = damp(G.z, G.boss && false ? 1 : 1, 3, dt); const lead = V.portrait ? (P.face > 0 ? .36 : .56) : (P.face > 0 ? .37 : .52); G.lead = damp(G.lead ?? lead, lead, 1.7, dt); G.cx = max(0, damp(G.cx, P.x - V.w * G.lead + P.vx * .12, 7, dt)); if (G.mode === 'vila') G.cx = min(G.cx, VILA_W - V.w);
+  G.z = damp(G.z, G.boss && false ? 1 : 1, 3, dt); const lead = V.portrait ? (P.face > 0 ? .36 : .56) : (P.face > 0 ? .37 : .52); G.lead = damp(G.lead ?? lead, lead, 1.7, dt); G.cx = max(0, damp(G.cx, P.x - V.w * G.lead + P.vx * .12, 7, dt));
   const hi = -(V.gy * .5), ty = P.y < hi ? P.y - hi : 0; G.cy = damp(G.cy, clamp(ty, -900, 0), 4.5, dt); G.shake = max(0, G.shake - dt * 26);
 }

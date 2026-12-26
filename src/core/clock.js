@@ -31,7 +31,10 @@ function access(mode) { // estado de cada cartão do portal
   return { ok: 1, tag: 'Aberto' };
 }
 const SIMS = { real: 'Real', '2359': '23:59', show: '00:00 (Durante o Show)', ok: 'Pós-Show (Participou)', perdeu: 'Pós-Show (Perdeu)', d1: '01/01 Ativo', d2: '02/01 Encerrado' };
+/* O Painel ADM (relógio, clima e ensaio) só abre para a conta marcada no banco. */
+const souAdm = () => CONFIG.TESTE_LOCAL === true || (Net.on && Net.admin === true);
 function setSim(k) {
+  if (!souAdm()) k = 'real';
   const y = (() => { const d = new Date(Date.now() + CLK.off + BRT); return d.getUTCFullYear() + (d.getUTCMonth() === 11 ? 1 : 0); })(), Y = Date.UTC(y, 0, 1);
   CLK.sim = k; CLK.simAt = Date.now(); CLK.part = null;
   CLK.simT = { real: 0, '2359': Y - 60e3, show: Y + 1500, ok: Y + showLen() + 5e3, perdeu: Y + showLen() + 5e3, d1: Y + 10 * 3600e3, d2: Y + DAY + 9 * 3600e3 }[k];

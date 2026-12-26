@@ -26,18 +26,20 @@ const Net = {
   async rpc(fn, args) { const r = await this.sb.rpc(fn, args); if (r.error) throw r.error; return r.data; },
   adopt(a) { // conta do servidor manda; o cache local só completa
     const p = a.progress || {}; DB = readDB(); const d = merge(merge(freshSave(), DB.acc[a.username]), p); Object.assign(d, { user: a.username, accent: a.accent, char: a.character && a.character.p ? cleanChar(a.character) : null, look: a.look, coins: a.coins, aurora: a.aurora_2027 ? 1 : 0, secrets: (a.secrets || []).filter(s => SECRETS.includes(s)), showYear: a.show_year || 0, pets: a.pets || {} });
-    d.best = { ...(DB.acc[a.username] || {}).best, ...a.scores }; DB.acc[a.username] = d; writeDB(); useAccount(a.username); for (const [m, v] of Object.entries(save.pending)) this.submit(m, v); this.watch();
+    d.best = { ...(DB.acc[a.username] || {}).best, ...a.scores }; DB.acc[a.username] = d; writeDB(); this.admin = a.is_admin === true; useAccount(a.username); for (const [m, v] of Object.entries(save.pending)) this.submit(m, v); this.watch();
   },
   async create(u, pass, accent, char) { const a = await this.rpc('create_account', { p_username: u, p_password: pass, p_accent: accent, p_gender: char.p, p_character: char }); this.adopt(a); },
   async login(u, pass) { const a = await this.rpc('login_account', { p_username: u, p_password: pass }); if (!a) return false; this.adopt(a); return true; },
-  async logout() { this.leave(); if (this.on) { try { await this.rpc('logout_account'); } catch (e) { /* segue */ } } },
+  async logout() { this.leave(); this.admin = false; if (this.on) { try { await this.rpc('logout_account'); } catch (e) { /* segue */ } } },
   queueSave() { if (!this.on || !save.user) return; clearTimeout(this.sq); this.sq = setTimeout(() => this.push(), 2500); },
   async push() {
     if (!this.on || !save.user) return; const s = save, b = { accent: s.accent, gender: s.char ? s.char.p : 'n', character: s.char || {}, look: s.look, coins: s.coins, secrets: s.secrets, pets: s.pets, progress: { hero: s.hero, fit: s.fit, owned: s.owned, lv: s.lv, fx: s.fx, fxOn: s.fxOn, cons: s.cons, sel: s.sel, petItems: s.petItems, pet: s.pet } }, j = JSON.stringify(b);
     if (j === this.lastSave) return; try { await this.rpc('save_account', { p: b }); this.lastSave = j; } catch (e) { /* tenta no próximo salvamento */ }
   },
-  async submit(mode, pts) { if (!this.on || pts <= 0) return; const u = save.user; save.pending[mode] = max(save.pending[mode] || 0, pts); for (let i = 0; i < 3; i++) { try { await this.rpc('submit_score', { p_mode: mode, p_points: floor(pts) }); if (save.user === u && save.pending[mode] <= pts) delete save.pending[mode]; persist(); return; } catch (e) { if (!/MUITO_RAPIDO/.test(e.message || '')) { if (/PONTOS|FECHADO|PARTICIPOU/.test(e.message || '')) { delete save.pending[mode]; persist(); } return; } await new Promise(r => setTimeout(r, 4500)); } } },
-  async joinShow() { save.showYear = virada().year; persistNow(); if (this.on && CLK.sim === 'real') { try { await this.rpc('join_show'); } catch (e) { /* o servidor confere o horário */ } } },
+  async submit(mode, pts) { if (!this.on || pts <= 0 || CLK.sim !== 'real') return; const u = save.user; save.pending[mode] = max(save.pending[mode] || 0, pts); for (let i = 0; i < 3; i++) { try { await this.rpc('submit_score', { p_mode: mode, p_points: floor(pts) }); if (save.user === u && save.pending[mode] <= pts) delete save.pending[mode]; persist(); return; } catch (e) { if (!/MUITO_RAPIDO/.test(e.message || '')) { if (/PONTOS|FECHADO|PARTICIPOU/.test(e.message || '')) { delete save.pending[mode]; persist(); } return; } await new Promise(r => setTimeout(r, 4500)); } } },
+  async showSong() { if (!this.on) return null; try { const r = await this.sb.storage.from('show').download('Janelas_da_Paz.mp3'); return r.error ? null : r.data; } catch (e) { return null; } }, // cofre: o servidor só entrega para o ADM ou perto da meia-noite
+  async sendSong(f) { const r = await this.sb.storage.from('show').upload('Janelas_da_Paz.mp3', f, { upsert: true, contentType: 'audio/mpeg' }); if (r.error) throw r.error; },
+  async joinShow() { if (CLK.sim !== 'real') { CLK.part = true; return; } save.showYear = virada().year; persistNow(); if (this.on && CLK.sim === 'real') { try { await this.rpc('join_show'); } catch (e) { /* o servidor confere o horário */ } } },
 
   /* ----- ranking ----- */
   localRank(mode) { const d = readDB(), out = SIM.map(s => ({ u: s.u, p: mode === 'global' ? globalPts(SIM_SCORES[s.u]) : SIM_SCORES[s.u][mode], c: s.c })); if (save.user) d.acc[save.user] = save; for (const [u, a] of Object.entries(d.acc)) { const p = mode === 'global' ? globalPts(a.best) : (a.best || {})[mode] || 0; if (p > 0 && !out.some(o => o.u === u)) out.push({ u, p, c: a.char, a: a.accent }); } return out.sort((a, b) => b.p - a.p); },
@@ -60,8 +62,8 @@ const Net = {
   leave() { this.unroom(); this.peers.clear(); if (this.on) this.rpc('leave_villa').catch(() => {}); },
   sendState(s) { s.i = save.user; if (this.ch) this.ch.send({ type: 'broadcast', event: 's', payload: s }); else if (!this.on) this.post({ k: 'st', r: this.room, s }); },
   peer(s) { // dados de outro aparelho: valida tudo
-    if (!s || !HANDLE.test(s.i || '') || s.i === save.user) return; let p = this.peers.get(s.i); if (!p) { if (this.peers.size >= ROOM_MAX - 1) return; p = { u: s.i, x: num(s.x, 0, 9000, 3000), y: num(s.y, -900, 60), S: { t: 0, hx: 0, hy: 0, skirt: 0, cam: 0 }, ph: 0, pose: POSE.idle(0), face: 1, vx: 0 }; this.peers.set(s.i, p); hudDirty = true; }
-    p.tx = num(s.x, 0, 9000, p.x); p.ty = num(s.y, -900, 60); p.vx = num(s.v, -600, 600); p.vy = num(s.w, -1500, 1500); p.face = s.f < 0 ? -1 : 1; p.air = s.a ? 1 : 0; p.emo = num(s.e, 0, 3); p.at = Date.now(); p.pet = PETS[s.p] ? s.p : ''; const l = FITS[s.l] ? s.l : 'proprio', ac = /^#[0-9a-f]{6}$/.test(s.o) ? s.o : '#38bdf8', ck = JSON.stringify(s.c) + ac; if (ck !== p.ck && ck.length < 600) { p.ck = ck; regChar('@' + s.i, s.c, ac); } p.look = l; p.ac = ac;
+    if (!s || !HANDLE.test(s.i || '') || s.i === save.user) return; let p = this.peers.get(s.i); if (!p) { if (this.peers.size >= ROOM_MAX - 1) return; p = { u: s.i, x: num(s.x, 0, PW, 700), y: num(s.y, 460, PH, 700), z: num(s.z, 0, 300), S: { t: 0, hx: 0, hy: 0, skirt: 0, cam: 0 }, ph: 0, pose: POSE.idle(0), face: 1, vx: 0 }; this.peers.set(s.i, p); hudDirty = true; }
+    p.tx = num(s.x, 0, PW, p.x); p.ty = num(s.y, 460, PH, p.y); p.tz = num(s.z, 0, 300); p.v = num(s.v, -600, 600); p.u2 = num(s.u, -600, 600); p.w = num(s.w, -1500, 1500); p.face = s.f < 0 ? -1 : 1; p.air = s.a ? 1 : 0; p.emo = num(s.e, 0, 3); p.at = Date.now(); p.pet = PETS[s.p] ? s.p : ''; const l = FITS[s.l] ? s.l : 'proprio', ac = /^#[0-9a-f]{6}$/.test(s.o) ? s.o : '#38bdf8', ck = JSON.stringify(s.c) + ac; if (ck !== p.ck && ck.length < 600) { p.ck = ck; regChar('@' + s.i, s.c, ac); } p.look = l; p.ac = ac;
   },
   prune() { const now = Date.now(); for (const [k, p] of this.peers) if (now - p.at > 7000) { this.peers.delete(k); hudDirty = true; } },
 

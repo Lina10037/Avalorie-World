@@ -4,3 +4,5 @@ dist/
 .env.*
 !.env.example
 .DS_Store
+# a música do show é surpresa: não enviar
+*[Jj]anelas*.mp3

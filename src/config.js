@@ -5,6 +5,8 @@
 const CONFIG = {
   SUPABASE_URL: '',
   SUPABASE_ANON_KEY: '',
-  SHOW_MP3: '',        // música do show, ex.: 'assets/show.mp3' (vazio = trilha feita pelo jogo)
-  SHOW_SECONDS: 120    // duração do show; com MP3, use a duração da música em segundos
+  MUSICA_BASE: 'public/assets/musica/travessia-de-avalorie.mp3',
+  SHOW_MP3: '',        // só se quiser deixar a música do show pública no site (o normal é o cofre do Supabase)
+  SHOW_SECONDS: 187,   // duração de Janelas da Paz
+  TESTE_LOCAL: false   // true libera o Painel ADM sem conta. Deixe false no site público.
 };

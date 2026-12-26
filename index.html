@@ -30,6 +30,7 @@
 <div id="bossbar">Relógio Gigante<div><i></i></div></div>
 <div id="banner"><b></b><span></span></div>
 <div id="cap"></div>
+<div id="showui"><button class="btn glass" data-act="praca">Ver a praça</button><button class="ico glass" data-act="mute" aria-label="Desligar som"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.300a8 8 0 0 1 0 11.400"/><path class="x" d="m16 9.500 5 5m0-5-5 5"/></svg></button><div id="ensaio" class="glass"><button class="btn main" id="enp">Pausar</button><input id="ent" type="range" min="0" max="187" step="0.5" value="0" aria-label="Momento da música"><output id="eno">0:00</output></div></div>
 <div id="pola"><canvas width="372" height="300"></canvas>Momento Épico!</div>
 <button id="cta" class="btn main" data-act="stage"></button>
 <button id="act" class="btn glass"></button>
@@ -59,7 +60,7 @@
       <div id="locals"></div>
       <button class="btn main" id="acgo">Continuar</button><p id="acmsg" role="alert"></p>
     </form>
-    <form id="fch"><div id="copts"></div><div class="row"><button class="btn main" style="flex:1">Entrar na vila</button><button type="button" class="btn soft" id="crnd">Sortear</button></div></form>
+<form id="fch"><div class="tabs" id="ctabs" role="tablist"></div><div id="copts"></div><div class="row"><button class="btn main" style="flex:1">Entrar na vila</button><button type="button" class="btn soft" id="crnd">Sortear</button></div></form>
   </div></div>
 </div></section>
 
@@ -81,10 +82,18 @@
 <section id="shop" class="screen"><div class="panel glass"><div class="ph"><h2>Loja Avalorie</h2><div class="purse"><canvas class="cn" width="48" height="48"></canvas><span class="wal">0</span></div><button class="ico glass" data-act="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="tabs" role="tablist"></div><div class="pb"><div id="goods"></div></div></div></section>
 <section id="rank" class="screen"><div class="panel glass"><div class="ph"><h2>Mural de Rankings</h2><button class="ico glass" data-act="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="tabs" id="rtabs" role="tablist"></div><div class="pb"><div class="pod"></div><ol class="rk"></ol><p id="rkst"></p></div></div></section>
 
-<section id="pause" class="screen"><div class="panel glass"><h2>Pausa</h2><button class="btn main" data-act="resume">Continuar</button><button class="btn soft vl" data-act="edit">Meu personagem</button><button class="btn soft" data-act="rank">Rankings</button><button class="btn soft nv" data-act="vila">Voltar à vila</button><button class="btn soft vl" data-act="room">Trocar de sala</button><button class="btn soft" data-act="full">Tela cheia</button><button class="btn soft vl" data-act="account">Trocar de conta</button>
-  <div class="set"><label for="ctl">Controles</label><select id="ctl"><option value="auto">Auto</option><option value="pc">PC (teclado)</option><option value="mobile">Mobile (toque)</option></select><label class="ck"><input type="checkbox" id="tapw"> Tocar no chão para andar na vila</label><label for="mp3">Música do show (MP3, só neste aparelho)</label><input type="file" id="mp3" accept="audio/mpeg,.mp3"></div>
-  <details><summary>Simulador do criador</summary><div class="set"><label for="simt">Data e hora</label><select id="simt"></select><div class="simb"><button class="btn soft" data-act="simp2">Simular Convite P2 (@)</button><button class="btn soft" data-act="simfull">Simular Sala Cheia / Nova Sala</button><button class="btn soft" data-act="simnpc">Simular NPC Ocupado</button><button class="btn soft" data-act="preview">Preview Ponte</button></div></div></details>
+<section id="pause" class="screen"><div class="panel glass"><h2>Pausa</h2><button class="btn main" data-act="resume">Continuar</button><button class="btn soft vl" data-act="edit">Meu personagem</button><button class="btn soft" data-act="rank">Rankings</button><button class="btn soft nv" data-act="vila">Voltar à vila</button><button class="btn soft vl" data-act="room">Trocar de sala</button><button class="btn soft so-adm" data-act="adm">Painel ADM</button><button class="btn soft" data-act="full">Tela cheia</button><button class="btn soft vl" data-act="account">Trocar de conta</button>
+  <div class="set"><label for="ctl">Controles</label><select id="ctl"><option value="auto">Auto</option><option value="pc">PC (teclado)</option><option value="mobile">Mobile (toque)</option></select><label class="ck"><input type="checkbox" id="tapw"> Tocar no chão para andar na vila</label></div>
   <button class="tiny" data-act="reset">Resetar progresso</button><p class="keys" id="keys"></p></div></section>
+
+<section id="adm" class="screen"><div class="panel glass wide"><div class="ph" style="padding:0 0 4px"><h2>Painel ADM</h2><button class="ico glass" data-act="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <p class="hint" id="admst"></p>
+  <button class="btn main" data-act="ensaio">Ensaiar o show do começo</button>
+  <div class="simb"><button class="btn soft" data-act="refrao">Pular para o refrão</button><button class="btn soft" data-act="final">Ver o final do show</button></div>
+  <div class="set duas"><div><label for="simt">Data e hora da vila</label><select id="simt"></select></div><div><label for="clima">Clima</label><select id="clima"></select></div></div>
+  <div class="simb"><button class="btn soft" data-act="simp2">Simular convite P2 (@)</button><button class="btn soft" data-act="simfull">Simular sala cheia</button><button class="btn soft" data-act="simnpc">Simular NPC ocupado</button><button class="btn soft" data-act="preview">Prévia da ponte</button></div>
+  <div class="set"><label for="cofre" class="so-net">Enviar a música do show para o cofre (MP3)</label><input type="file" id="cofre" class="so-net" accept="audio/mpeg,.mp3"><label for="mp3">Testar com um MP3 só neste aparelho</label><input type="file" id="mp3" accept="audio/mpeg,.mp3"></div>
+  <p class="hint">Enquanto o relógio estiver simulado, pontos e trajes não são gravados.</p></div></section>
 
 <section id="over" class="screen"><div class="panel glass"><h2 id="ovt">Quase lá!</h2><p id="ovp"></p><div class="big" id="ovs">0</div><button class="btn main" data-act="again">Tentar de novo</button><button class="btn soft" data-act="cont" id="contb">Continuar</button><div class="row"><button class="btn soft" style="flex:1" data-act="shop" id="ovshop">Loja</button><button class="btn soft" style="flex:1" data-act="vila">Voltar à vila</button></div></div></section>
 <section id="result" class="screen"><div class="panel glass"><h2 id="rst"></h2><p id="rsp"></p><div class="big" id="rss"></div><p id="rsr"></p><div id="aur"><canvas width="300" height="330"></canvas><div><b>Traje Aurora 2027 é seu!</b><span>Exclusivo de quem chegou ao abraço. Vista em Meu personagem ou na aba Trajes.</span></div></div><button class="btn main" data-act="replay" id="rsb">Jogar de novo</button><button class="btn soft" data-act="rank">Ver rankings</button><button class="btn soft" data-act="vila">Voltar à vila</button></div></section>
@@ -96,12 +105,17 @@
 
 <script src="src/config.js"></script>
 <script src="src/core/engine.js"></script>
+<script src="src/core/imagens.js"></script>
 <script src="src/core/store.js"></script>
 <script src="src/core/clock.js"></script>
 <script src="src/art/scenes.js"></script>
+<script src="src/art/pintura.js"></script>
+<script src="src/core/tecido.js"></script>
 <script src="src/art/heroes.js"></script>
+<script src="src/art/catalogo.js"></script>
 <script src="src/art/avatar.js"></script>
 <script src="src/core/audio.js"></script>
+<script src="src/core/clima.js"></script>
 <script src="src/net/net.js"></script>
 <script src="src/games/principal/world.js"></script>
 <script src="src/games/principal/play.js"></script>
@@ -112,6 +126,7 @@
 <script src="src/games/corrida.js"></script>
 <script src="src/games/impostor.js"></script>
 <script src="src/vila/vila.js"></script>
+<script src="src/vila/show.js"></script>
 <script src="src/ui/shop.js"></script>
 <script src="src/ui/ranking.js"></script>
 <script src="src/ui/account.js"></script>

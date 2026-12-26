@@ -38,7 +38,8 @@ const lookOk = l => l === 'proprio' || (l === 'aurora' ? !!save.aurora : l === '
 
 function addCoins(n) { save.coins = max(0, save.coins + n); hudDirty = true; persist(); }
 function record(mode, pts) { // recorde local + envio
+  if (CLK.sim !== 'real') return false; // teste do ADM não vale recorde
   pts = floor(pts); const novo = pts > (save.best[mode] || 0); if (novo) save.best[mode] = pts; persistNow(); Net.submit(mode, pts); return novo;
 }
-function unlockAurora() { if (save.aurora) return false; save.aurora = 1; persistNow(); return true; }
+function unlockAurora() { if (CLK.sim !== 'real' || save.aurora) return false; save.aurora = 1; persistNow(); return true; }
 const globalPts = b => floor(Object.values(b || {}).reduce((a, v) => a + (v || 0), 0) / 10);

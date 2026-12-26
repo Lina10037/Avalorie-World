@@ -3,7 +3,7 @@
    ============================================================ */
 const AU = { ctx: null, on: false, next: 0, step: 0, level: 0, mood: 'menu' };
 function audioInit() {
-  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume().catch(() => {}); return; }
+  if (AU.ctx) { baseInit(); if (AU.ctx.state === 'suspended') AU.ctx.resume().catch(() => {}); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   try {
     const a = AU.ctx = new AC(), comp = a.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5;
@@ -41,9 +41,9 @@ function musicTick() {
   while (AU.next < a.currentTime + .22) { const L = AU.level, m = AU.mood, bpm = m === 'end' ? 74 : m === 'menu' ? 80 : m === 'vila' ? 88 : m === 'sol' ? 84 : m === 'show' ? 104 : m === 'race' ? 128 : m === 'pet' ? 76 : m === 'imp' ? 90 : 92 + L * 5, d = 60 / bpm / 4; musicStep(AU.step, AU.next, d, L, m); AU.next += d; AU.step++; }
 }
 function musicStep(s, t, d, L, m) {
+  if (AU.song) return; // tocando um MP3 de verdade
   const pr = PROG[m === 'pet' ? 'menu' : PROG[m] ? m : m === 'race' || m === 'imp' ? 'late' : L >= 3 ? 'late' : 'play'], i = s % 16, ch = pr[floor(s / 16) % pr.length], n = ch[1], B = AU.mus;
   if (i === 0) { pad(n, t, d * 17, m === 'end' ? .034 : .026); tone(N(ch[0] - 12), t, d * 12, .13, { bus: B, at: .02, lp: 500, type: 'triangle' }); }
-  if (AU.song) return; // tocando o MP3 do show
   if (m === 'show') { if (i % 4 === 0) tone(135, t, .2, .28, { to: 46, bus: B }); if (i === 4 || i === 12) hiss(t, .14, .12, 1900, { q: .6, bus: B, rev: .25 }); if (i % 2 === 0) hiss(t, .03, .03, 9000, { type: 'highpass', bus: B }); if ([0, 3, 6, 10, 14].includes(i)) tone(N(ch[0]), t, d * 3, .13, { type: 'triangle', lp: 700, bus: B }); if ([0, 3, 6, 8, 11, 14].includes(i)) ep(n[(i * 3) % 4], t, d * 5, .07); const q = floor(s / 2) % 64, v = VOX[q]; if (i % 2 === 0 && v) { tone(N(v), t, d * 5, .1, { bus: B, at: .03, rev: .5, type: 'triangle' }); tone(N(v) * 1.004, t, d * 5, .05, { bus: B, at: .04, rev: .5 }); } return; }
   if (m === 'vila') { if ([0, 3, 6, 10, 13].includes(i)) ep(n[(i + floor(s / 16)) % 4], t, d * 5, .06); if (i === 0) tone(110, t, .22, .12, { to: 50, bus: B }); if (i % 4 === 2) hiss(t, .035, .02, 8800, { type: 'highpass', bus: B }); if (i === 8 && floor(s / 16) % 2) ep(n[2] + 12, t, d * 7, .035); return; }
   if (m === 'sol') { if (i % 2 === 0) ep(n[[0, 2, 1, 3, 2, 1, 3, 2][i / 2]], t, d * 6, .055); if (i === 0 || i === 10) tone(N(n[3] + 12), t, d * 8, .04, { bus: B, rev: .8, at: .08 }); return; }
@@ -77,6 +77,7 @@ const SF = {
   hurt() { const t = SF.t(); tone(330, t, .3, .2, { to: 120, type: 'triangle' }); hiss(t, .15, .12, 600); },
   bell() { const t = SF.t(); [74, 78, 81, 86, 90].forEach((m, i) => { tone(N(m), t + i * .035, 1.5, .1, { rev: .8 }); tone(N(m) * 2.76, t + i * .035, .5, .025, { rev: .6 }); }); },
   boom(v = 1) { const t = SF.t(), l = rand(.8, 1.2); tone(95 * l, t, .5, .2 * v, { to: 34, rev: .6 }); hiss(t, .5, .13 * v, 850 * l, { to: 180, type: 'lowpass', rev: .7 }); if (chance(.5)) for (let i = 0; i < 7; i++) hiss(t + .22 + Math.random() * .5, .025, .05 * v, rand(3000, 7000), { q: 3, rev: .4 }); },
+  echo(v = 1, crackle) { const t = SF.t(); if (!AU.ctx) return; hiss(t + .42, .7, .05 * v, 420, { to: 140, type: 'lowpass', rev: .9 }); hiss(t + .86, .8, .026 * v, 320, { to: 110, type: 'lowpass', rev: 1 }); if (crackle) for (let i = 0; i < 9; i++) hiss(t + .35 + Math.random() * .8, .02, .035 * v, 3500 + Math.random() * 4000, { q: 3, rev: .5 }); },
   whistle() { const t = SF.t(); tone(700, t, .5, .025, { to: 1700, rev: .5 }); },
   spring() { const t = SF.t(); tone(180, t, .3, .2, { to: 760, type: 'triangle' }); tone(362, t + .03, .28, .08, { to: 1300 }); },
   shutter() { const t = SF.t(); hiss(t, .03, .3, 2600, { q: 2 }); hiss(t + .1, .03, .25, 1800, { q: 2 }); [81, 85, 88, 93].forEach((m, i) => tone(N(m), t + .12 + i * .06, .8, .09, { rev: .7 })); },
@@ -89,9 +90,18 @@ const SF = {
   voice(who) { const t = SF.t(), b = 62 + round(((HERO[who] || HERO.L).voice - .85) * 21); tone(N(b + pick([0, 2, 4, 7, 9])), t, .075, .05, { type: 'triangle', lp: 2200, rev: .1 }); },
   over() { const t = SF.t(); [74, 71, 69, 66, 62].forEach((m, i) => tone(N(m), t + i * .16, .9, .1, { type: 'triangle', rev: .7 })); }
 };
-/* Música do show em MP3: arquivo do projeto ou escolhido na pausa */
-const SONG = { el: null, url: '' };
-function songLoad(url) { songStop(); SONG.url = url; if (!url) { SONG.el = null; return; } const a = SONG.el = new Audio(url); a.preload = 'auto'; a.addEventListener('loadedmetadata', () => { if (Number.isFinite(a.duration) && url !== CONFIG.SHOW_MP3) CLK.len = clamp(a.duration, 15, 600); }); }
-function songPlay(at) { const a = SONG.el; if (!a) return; AU.song = true; a.muted = !!settings.mute; try { a.currentTime = max(0, at); } catch (e) { /* ainda carregando */ } a.play().catch(() => { AU.song = false; }); }
-function songStop() { if (SONG.el) SONG.el.pause(); AU.song = false; }
-function setMute(m) { settings.mute = m ? 1 : 0; persistNow(); if (AU.ctx) SONG.el && (SONG.el.muted = !!m), AU.master.gain.setTargetAtTime(m ? 0 : .85, AU.ctx.currentTime, .05); $$('[data-act=mute]').forEach(b => { b.classList.toggle('off', !!m); b.setAttribute('aria-label', m ? 'Ligar som' : 'Desligar som'); }); }
+/* ---------- Música: Travessia de Avalorie no jogo, Janelas da Paz no show ---------- */
+const BASE = { el: null, v: 0 };
+const SONG = { el: null, url: '', an: null, buf: null, lines: [], low: 0, mid: 0, on: 0 };
+function baseInit() { if (BASE.el || !CONFIG.MUSICA_BASE) return; const a = BASE.el = new Audio(CONFIG.MUSICA_BASE); a.loop = true; a.preload = 'auto'; a.volume = 0; a.muted = !!settings.mute; a.addEventListener('playing', () => { AU.song = true; }); a.addEventListener('error', () => { BASE.el = null; if (!SONG.on) AU.song = false; }); a.play().catch(() => {}); }
+function musicMix(dt) { const a = BASE.el; if (!a) return; const to = SONG.on ? 0 : G.state === 'pause' || topScr() === 'pause' ? .2 : G.fin ? .62 : .46; BASE.v += (to - BASE.v) * (1 - exp(-dt * 1.6)); a.volume = clamp(BASE.v); if (SONG.on && BASE.v < .02 && !a.paused) a.pause(); if (!SONG.on && a.paused && AU.ctx && !document.hidden) a.play().catch(() => {}); }
+// A letra vem de dentro do próprio MP3 (etiqueta ID3), nunca do código
+function id3Lyrics(b) { try { const d = new DataView(b), u = new Uint8Array(b); if (u[0] !== 73 || u[1] !== 68) return []; const sy = p => (u[p] & 127) << 21 | (u[p + 1] & 127) << 14 | (u[p + 2] & 127) << 7 | u[p + 3] & 127, end = 10 + sy(6); let p = 10; while (p < end - 10 && u[p]) { const k = String.fromCharCode(u[p], u[p + 1], u[p + 2], u[p + 3]), n = u[3] === 4 ? sy(p + 4) : d.getUint32(p + 4); if (k === 'USLT') { const enc = u[p + 10], t = new TextDecoder(enc === 3 ? 'utf-8' : enc ? 'utf-16' : 'latin1').decode(u.subarray(p + 14, p + 10 + n)); return t.replace(/^[^\0]*\0+/, '').split('\n').map(l => l.replace(/[\u200b\ufeff]/g, '').trim()).filter(l => l && !/^[([]/.test(l)); } p += 10 + n; } } catch (e) { /* sem letra */ } return []; }
+async function songLoad(src) { // endereço ou arquivo; guarda como blob para poder analisar o som
+  try { const b = typeof src === 'string' ? await (async () => { const r = await fetch(src); if (!r.ok) throw 0; return r.blob(); })() : src; SONG.lines = id3Lyrics(await b.slice(0, 200000).arrayBuffer()); if (SONG.el) SONG.el.pause(); if (SONG.url.startsWith('blob:')) URL.revokeObjectURL(SONG.url); SONG.url = URL.createObjectURL(b); const a = SONG.el = new Audio(SONG.url); a.preload = 'auto'; SONG.an = null; await new Promise(ok => { a.addEventListener('loadedmetadata', ok, { once: true }); a.addEventListener('error', ok, { once: true }); setTimeout(ok, 6000); }); if (Number.isFinite(a.duration) && a.duration > 10) CLK.len = min(a.duration, 600); return true; } catch (e) { return false; }
+}
+function songPlay(at) { const a = SONG.el; SONG.on = 1; if (!a) { AU.song = false; return; } AU.song = true; a.muted = !!settings.mute; if (AU.ctx && !SONG.an) try { const s = AU.ctx.createMediaElementSource(a), n = AU.ctx.createAnalyser(); n.fftSize = 1024; n.smoothingTimeConstant = .5; s.connect(n); n.connect(AU.ctx.destination); SONG.an = n; SONG.buf = new Uint8Array(n.frequencyBinCount); } catch (e) { /* segue sem análise */ } try { a.currentTime = max(0, at); } catch (e) { /* ainda carregando */ } a.play().catch(() => {}); }
+function songStop() { if (SONG.el) SONG.el.pause(); SONG.on = 0; AU.song = !!BASE.el; }
+function songLevel(t) { // grave = batida, médio = voz
+  if (SONG.an && SONG.el && !SONG.el.paused) { SONG.an.getByteFrequencyData(SONG.buf); const hz = AU.ctx.sampleRate / 1024, av = (a, b) => { let s = 0, n = 0; for (let i = floor(a / hz); i < b / hz; i++) { s += SONG.buf[i]; n++; } return s / n / 255; }; SONG.low = av(45, 160); const m = av(450, 2600); SONG.avg = lerp(SONG.avg || m, m, .012); SONG.mid = clamp((m - SONG.avg * .8) * 4.2); } else { SONG.low = .5 + .4 * sin(t * 10); SONG.mid = abs(sin(t * 6.3)) * abs(sin(t * 2.1)); } }
+function setMute(m) { settings.mute = m ? 1 : 0; persistNow(); if (AU.ctx) SONG.el && (SONG.el.muted = !!m), BASE.el && (BASE.el.muted = !!m), AU.master.gain.setTargetAtTime(m ? 0 : .85, AU.ctx.currentTime, .05); $$('[data-act=mute]').forEach(b => { b.classList.toggle('off', !!m); b.setAttribute('aria-label', m ? 'Ligar som' : 'Desligar som'); }); }

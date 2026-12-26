@@ -40,7 +40,7 @@ function coopStep(dt) {
   animPeer(p, dt);
 }
 function animPeer(p, dt) { // usado na dupla e nos visitantes da vila
-  if (p.tx !== undefined) { p.tx += p.vx * dt * .8; p.x = damp(p.x, p.tx, 11, dt); p.y = damp(p.y, p.ty, 14, dt); } const sp = abs(p.vx); p.S.t = G.t; if (p.atk > 0) p.atk = max(0, p.atk - dt); if (!p.air && sp > 15) p.ph += dt * (sp > 200 ? 5.2 + sp * .0275 : 3 + sp * .034);
+  if (p.tx !== undefined) { p.tx += p.vx * dt * .8; p.x = damp(p.x, p.tx, 11, dt); p.y = damp(p.y, p.ty, 14, dt); } const sp = p.sp !== undefined ? p.sp : abs(p.vx); clothStep(p.S, p.vx, p.vy || 0, p.face, dt); p.S.t = G.t; if (p.atk > 0) p.atk = max(0, p.atk - dt); if (!p.air && sp > 15) p.ph += dt * (sp > 200 ? 5.2 + sp * .0275 : 3 + sp * .034);
   const tg = p.sit ? POSE.idle(G.t) : p.atk > 0 ? POSE.hit() : p.air ? (p.vy < -160 ? POSE.up() : p.vy < 160 ? POSE.apex() : POSE.fall(G.t)) : sp > 200 ? POSE.run(p.ph) : sp > 15 ? POSE.walk(p.ph) : p.emo ? (p.emo === 2 ? POSE.wave(G.t) : POSE.cheer(G.t)) : POSE.idle(G.t + (p.off || 0)), f = 1 - exp(-20 * dt); p.pose = p.pose.map((v, i) => v + (tg[i] - v) * f);
   p.S.hx = damp(p.S.hx, -p.vx * p.face * .012 + sin(G.t * 2 + (p.off || 0)), 8, dt); p.S.skirt = damp(p.S.skirt, sp * .02, 8, dt); p.S.cam = sin(p.ph) * 2;
 }

@@ -7,6 +7,13 @@ create function auth.uid() returns uuid language sql stable as $$ select nullif(
 insert into auth.users select ('00000000-0000-0000-0000-' || lpad(g::text, 12, '0'))::uuid from generate_series(1, 20) g;
 \i supabase/migrations/20261225000000_avalorie_world.sql
 \i supabase/migrations/20261225000100_jogadores_simulados.sql
+-- imitação mínima do Storage do Supabase
+create schema storage; grant usage on schema storage to anon, authenticated;
+create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+create table storage.objects (id serial primary key, bucket_id text, name text, unique (bucket_id, name));
+alter table storage.objects enable row level security;
+grant select, insert, update, delete on storage.objects to anon, authenticated; grant usage on all sequences in schema storage to anon, authenticated;
+\i supabase/migrations/20261226000000_adm_e_show.sql
 
 create function pg_temp.sou(n int) returns void language sql as $$ select set_config('test.uid', '00000000-0000-0000-0000-' || lpad(n::text, 12, '0'), false) $$;
 create function pg_temp.falha(q text, esperado text) returns void language plpgsql as $$
@@ -69,7 +76,23 @@ select pg_temp.sou(2); select npc_leave();
 select pg_temp.sou(3); select pg_temp.ok(npc_state('G') = '["jogador3"]', 'a fila anda');
 reset role; update npc_queue set touched_at = now() - interval '1 minute'; set role authenticated;
 select pg_temp.sou(4); select pg_temp.ok(npc_state('G') = '[]', 'tempo limite');
+-- conta ADM única e cofre da música
+select pg_temp.sou(1); select pg_temp.ok(not (my_account()->>'is_admin')::boolean, 'ninguém nasce ADM');
+select pg_temp.falha($$select private.tornar_adm('jogador1')$$, 'permission denied');
+select pg_temp.falha($$select * from private.adm$$, 'permission denied');
+select pg_temp.falha($$insert into storage.objects (bucket_id, name) values ('show', 'Janelas_da_Paz.mp3')$$, 'row-level security');
+reset role; select pg_temp.falha($$select private.tornar_adm('ninguem_aqui')$$, 'Não achei'); select pg_temp.falha($$select private.tornar_adm('rafa_mendes')$$, 'Não achei');
+select private.tornar_adm('jogador5'); select private.tornar_adm('@Jogador1'); set role authenticated;
+select pg_temp.sou(1); select pg_temp.ok((my_account()->>'is_admin')::boolean, 'dono é ADM');
+insert into storage.objects (bucket_id, name) values ('show', 'Janelas_da_Paz.mp3');
+select pg_temp.ok((select count(*) = 1 from storage.objects), 'ADM ouve');
+select pg_temp.falha($$insert into storage.objects (bucket_id, name) values ('show', 'outro.mp3')$$, 'row-level security');
+select pg_temp.sou(5); select pg_temp.ok(not (my_account()->>'is_admin')::boolean, 'só existe um ADM');
+select pg_temp.ok((select count(*) from storage.objects) = case when private.show_aberto() then 1 else 0 end, 'jogador só ouve na hora');
+select save_account('{"is_admin": true, "progress": {"is_admin": true}}'); select pg_temp.ok(not (my_account()->>'is_admin')::boolean, 'não dá para se promover');
+select pg_temp.ok(private.show_aberto('2026-12-31 23:50:00-03') and private.show_aberto('2027-01-01 00:03:00-03') and not private.show_aberto('2026-12-31 23:49:00-03') and not private.show_aberto('2027-01-02 00:00:00-03') and not private.show_aberto('2026-12-26 12:00:00-03'), 'horário do cofre');
 reset role; set role anon;
+select pg_temp.ok((select count(*) = 0 from storage.objects), 'visitante sem conta não ouve');
 select pg_temp.falha($$select join_villa()$$, 'permission denied');
 select pg_temp.ok((select count(*) >= 10 from global_ranking), 'ranking público');
 \echo 'BANCO OK'

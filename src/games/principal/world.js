@@ -39,19 +39,27 @@ function drawParts(g, layer) {
   }
 }
 
-/* ---------- Fogos de artifício em pinceladas ---------- */
+/* ---------- Fogos de artifício ----------
+   Subida com rastro, explosão em camadas, estrelas com arrasto e gravidade,
+   fagulhas que caem e som que chega atrasado, com eco. */
 const FW = [];
-function firework(x, y, sc = 1, o = {}) { const n = round((o.n || 46) * (sc > .8 ? 1 : .7)), type = o.type || pick(['peony', 'willow', 'ring', 'peony', 'fan', 'double']); const c = o.col || pick(FW_COLS), c2 = pick(FW_COLS), pts = []; for (let i = 0; i < n; i++) { let a = i / n * TAU + rand(.12), v = rand(.72, 1.02); if (type === 'ring') v = 1; if (type === 'willow') v = rand(.3, .95); if (type === 'fan') a = -PI / 2 + (i / n - .5) * 2.2; if (type === 'double') v = i % 2 ? .52 : 1; pts.push([cos(a) * v, sin(a) * v]); } FW.push({ x, y, sc, type, c, c2, pts, t: -(o.rise ?? .7), y0: o.y0 ?? y + 380 * sc, life: type === 'willow' ? 2.7 : 1.9, boom: 0, snd: o.snd || 0 }); }
-function updFW(dt) { for (let i = FW.length - 1; i >= 0; i--) { const f = FW[i], was = f.t; f.t += dt; if (was < 0 && f.t >= 0 && f.snd) SF.boom(f.snd); if (f.t > f.life) FW.splice(i, 1); } }
+const FWP = { crisantemo: { n: 60, life: 2.3, k: 2.7, g: 34, tr: .34 }, salgueiro: { n: 46, life: 3.6, k: 1.7, g: 62, tr: .8 }, aneis: { n: 44, life: 1.9, k: 3, g: 28, tr: .24 }, peonia: { n: 50, life: 1.8, k: 3.1, g: 40, tr: .22 }, palmeira: { n: 16, life: 2.7, k: 2, g: 58, tr: .62 }, leque: { n: 34, life: 2, k: 2.6, g: 44, tr: .36 } };
+const FWN = { peony: 'peonia', willow: 'salgueiro', ring: 'aneis', fan: 'leque', double: 'crisantemo' };
+function firework(x, y, sc = 1, o = {}) {
+  const type = FWP[FWN[o.type] || o.type] ? FWN[o.type] || o.type : pick(['crisantemo', 'crisantemo', 'salgueiro', 'aneis', 'peonia', 'palmeira']), T0 = FWP[type], n = round(min(o.n || 99, T0.n) * (sc > .7 ? 1 : .66)), c = o.col || pick(FW_COLS), c2 = pick(FW_COLS), pts = [];
+  for (let i = 0; i < n; i++) { const a = i / n * TAU * (type === 'crisantemo' ? 7.236 : 1) + rand(.1); let v; if (type === 'aneis') { const q = i % 2; pts.push([cos(a) * (q ? 1 : .6), sin(a) * (q ? 1 : .6) * (q ? .42 : 1), q]); continue; } if (type === 'leque') { const b = -PI / 2 + (i / n - .5) * 2; pts.push([cos(b) * rand(.7, 1), sin(b) * rand(.7, 1), i % 2]); continue; } v = type === 'crisantemo' ? (i % 3 ? sqrt(rand(.72, 1)) : rand(.38, .55)) : type === 'salgueiro' ? sqrt(rand(.12, 1)) * .96 : rand(.82, 1); pts.push([cos(a) * v, sin(a) * v, type === 'crisantemo' ? (i % 3 ? 0 : 1) : i % 4 ? 0 : 1]); }
+  FW.push({ x, y, sc, type, c, c2, pts, T: T0, t: -(o.rise ?? .9), rise: o.rise ?? .9, y0: o.y0 ?? y + 380 * sc, x0: x + rand(-26, 26) * sc, life: T0.life, snd: o.snd || 0, late: 0 });
+}
+function updFW(dt) { for (let i = FW.length - 1; i >= 0; i--) { const f = FW[i], was = f.t; f.t += dt; if (was < 0 && f.t >= 0 && f.snd) { const d = .22 + (1.3 - min(1.3, f.sc)) * .55; f.late = d; } if (f.late && was < f.late && f.t >= f.late) { SF.boom(f.snd); SF.echo(f.snd, f.type === 'salgueiro' || f.type === 'crisantemo'); f.late = 0; } if (f.t > f.life) FW.splice(i, 1); } }
+function fwPos(f, p, t) { const e = (1 - exp(-t * f.T.k)) * 168 * f.sc, q = f.T.g * f.sc * t * t * (1 - exp(-t * 1.1)); return [f.x + p[0] * e, f.y + p[1] * e + q]; }
 function drawFW(g) {
-  if (!FW.length) return; g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+  if (!FW.length) return; g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
   for (const f of FW) {
-    if (f.t < 0) { const u = 1 + f.t / .7; if (u < 0) continue; const y = lerp(f.y0, f.y, 1 - pow(1 - clamp(u), 2)); glow(g, f.x, y, 13 * f.sc + 4, f.c, .9); g.strokeStyle = rgba(f.c, .5); g.lineWidth = 3 * f.sc; g.beginPath(); g.moveTo(f.x, y); g.lineTo(f.x + sin(f.t * 20) * 2, y + 46 * f.sc); g.stroke(); continue; }
-    const u = f.t / f.life, R = 165 * f.sc, will = f.type === 'willow'; if (f.t < .3) glow(g, f.x, f.y, R * 1.7, f.c, (1 - f.t / .3) * .8); glow(g, f.x, f.y, R * 1.5, f.c, (1 - u) * .2);
-    const e = t => 1 - exp(-t * (will ? 2 : 3.2)), gr = (will ? 74 : 36) * f.sc, a = (u < .55 ? 1 : (1 - u) / .45) * clamp(.25 + f.t * 2.4), r1 = e(f.t) * R, r0 = e(max(0, f.t - (will ? .6 : .34))) * R, g1 = gr * f.t * f.t, t0 = max(0, f.t - (will ? .6 : .34)), g0 = gr * t0 * t0;
-    for (let ps = 0; ps < 2; ps++) { const col = ps ? (f.type === 'double' ? f.c2 : '#fff8e7') : f.c; g.strokeStyle = rgba(col, a * (ps ? .85 : .55)); g.lineWidth = (ps ? 1.3 : 3.6) * f.sc * (1 - u * .4); g.beginPath(); for (let i = 0; i < f.pts.length; i++) { const p = f.pts[i]; g.moveTo(f.x + p[0] * lerp(r0, r1, ps ? .5 : 0), f.y + p[1] * lerp(r0, r1, ps ? .5 : 0) + lerp(g0, g1, ps ? .5 : 0)); g.lineTo(f.x + p[0] * r1, f.y + p[1] * r1 + g1); } g.stroke(); }
-    g.fillStyle = rgba('#fffbe8', a); g.beginPath(); for (const p of f.pts) { const X = f.x + p[0] * r1, Y = f.y + p[1] * r1 + g1; g.moveTo(X + 2.2 * f.sc, Y); g.arc(X, Y, 2.2 * f.sc * (1 - u * .5), 0, TAU); } g.fill();
-    if (u > .3) for (let i = 0; i < f.pts.length; i += 3) { const p = f.pts[i], tw = sin(f.t * 22 + i * 3); if (tw > .2) glow(g, f.x + p[0] * r1, f.y + p[1] * r1 + g1, 9 * f.sc, i % 2 ? f.c : '#fff0c2', a * tw); }
+    if (f.t < 0) { const u = clamp(1 + f.t / f.rise), at = q => { const e = 1 - pow(1 - q, 2.2); return [lerp(f.x0, f.x, e) + sin(q * 26) * 1.6 * f.sc, lerp(f.y0, f.y, e)]; }, h = at(u); if (u <= 0) continue; for (let k = 0; k < 6; k++) { const a = at(max(0, u - k * .035)), b = at(max(0, u - (k + 1) * .035)); g.strokeStyle = rgba(k < 2 ? '#fff3cf' : f.c, .7 * (1 - k / 6)); g.lineWidth = (3.2 - k * .4) * f.sc; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); } glow(g, h[0], h[1], 15 * f.sc + 3, '#ffe9b0', .9); for (let k = 0; k < 4; k++) { const b = at(max(0, u - k * .05 - .03)); glow(g, b[0] + sin(k * 9 + f.t * 40) * 4 * f.sc, b[1] + k * 5, 4 * f.sc, '#ffc46a', .6); } continue; }
+    const t = f.t, u = t / f.life, a = (u < .5 ? 1 : pow((1 - u) / .5, 1.4)), R = 168 * f.sc; if (t < .22) glow(g, f.x, f.y, R * 1.5, '#fff6dc', (1 - t / .22) * .85); glow(g, f.x, f.y, R * 1.7, f.c, (1 - u) * (1 - u) * .32);
+    const seg = 4, tr = f.T.tr * (1 - u * .3); for (const col of [0, 1]) { const C = col ? f.c2 : f.c; for (let s = 0; s < seg; s++) { const ta = max(0, t - tr * s / seg), tb = max(0, t - tr * (s + 1) / seg); if (ta <= 0) break; g.strokeStyle = rgba(s ? C : mix(C, '#ffffff', .55), a * (1 - s / seg) * (s ? .62 : .95)); g.lineWidth = max(.5, (s ? 2.7 - s * .45 : 1.7) * f.sc * (1 - u * .35)); g.beginPath(); for (const p of f.pts) if (p[2] === col) { const A = fwPos(f, p, ta), B = fwPos(f, p, tb); g.moveTo(B[0], B[1]); g.lineTo(A[0], A[1]); } g.stroke(); } }
+    g.fillStyle = rgba('#fffdf2', a); g.beginPath(); for (const p of f.pts) { const A = fwPos(f, p, t), r = 1.7 * f.sc * (1 - u * .45); g.moveTo(A[0] + r, A[1]); g.arc(A[0], A[1], r, 0, TAU); } g.fill();
+    if (u > .34) for (let i = 0; i < f.pts.length; i += 2) { const p = f.pts[i], w = sin(t * 27 + i * 3.7), A = fwPos(f, p, t); if (w > .35) glow(g, A[0], A[1], 8 * f.sc * w, i % 4 ? '#fff0c2' : f.c, a); const d = (t - f.life * .34) * (.7 + (i % 5) * .12); if (i % 4 === 0) { const y = A[1] + 46 * d * d * f.sc + 10 * d; g.fillStyle = rgba('#ffd68a', a * .8 * abs(sin(t * 19 + i))); circ(g, A[0] + sin(i + t * 3) * 5 * d, y, 1.2 * f.sc); g.fill(); } }
   }
   g.restore();
 }

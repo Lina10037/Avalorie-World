@@ -48,7 +48,7 @@ function updPlayer(dt) {
   else if (p.buf > 0 && !fin && p.hurtT <= 0) { if (p.coy > 0) { p.buf = 0; p.wind = .042; p.sqv = -7; } else if (p.air > 0) { p.buf = 0; p.air--; p.vy = -(shoes() ? 880 : 690); p.holding = true; p.sqv = 4; SF.jump2(); ring(p.x, p.y + 2, 58, '#dff6ff', .45, .32, 6); ring(p.x, p.y + 10, 36, '#8fe3ff', .4, .32, 4); if (shoes()) sparks(p.x, p.y, 8, '#8fe3ff', 160); } }
   if (!held && p.holding && p.vy < 0) { p.vy *= .5; p.holding = false; } if (p.vy >= 0) p.holding = false;
   if (!p.ground) { let gr = 2550; if (p.vy < 0 && p.holding) gr *= .62; if (abs(p.vy) < 95) gr *= .52; else if (p.vy > 0) gr *= 1.22; p.vy = min(1050, p.vy + gr * dt); }
-  const py = p.y; p.x += p.vx * dt; if (G.mode === 'vila') p.x = clamp(p.x, 50, VILA_W - 50); else if (!fin) p.x = max(p.x, G.maxX - 900, 40); p.y += p.vy * dt;
+  const py = p.y; p.x += p.vx * dt; if (!fin) p.x = max(p.x, G.maxX - 900, 40); p.y += p.vy * dt;
   // apoio
   let sup = false; const land = y => { if (!p.ground && p.vy > 160) { const v = clamp(p.vy / 950); p.landT = .12 + v * .1; p.sqv = -5.5 * v; dust(p.x - 14, y, 3 + v * 4, -1); dust(p.x + 14, y, 3 + v * 4, 1); G.shake = max(G.shake, v * 3.2); SF.land(v); if (p.big) { p.big = 0; say('combo'); } } p.y = y; p.vy = 0; p.ground = true; p.air = 1; sup = true; };
   if (p.vy >= 0) {
@@ -70,7 +70,7 @@ function updPlayer(dt) {
   // squash & stretch por mola
   p.sqv += (-p.sq * 260 - p.sqv * 17) * dt; p.sq = clamp(p.sq + p.sqv * dt, -.26, .24);
   // molas do cabelo, saia e câmera
-  const S = p.S, ax = -p.vx * p.face * .012, ay = -p.vy * .007; S.t = G.t; const spr = (k, v, to, st, da) => { S[v] += ((to - S[k]) * st - S[v] * da) * dt; S[k] += S[v] * dt; }; spr('hx', 'vhx', ax + sin(G.t * 2.1) * .7, 170, 10); spr('hy', 'vhy', clamp(ay, -7, 7), 190, 12); spr('skirt', 'vsk', clamp(sp * .022 + sin(p.runPh * 2) * sp * .006 - min(0, -p.vy) * .008, -4, 12), 120, 11); spr('cam', 'vcam', clamp(ax * 1.3 + ay * .8, -9, 9), 90, 6);
+  const S = p.S, ax = -p.vx * p.face * .012, ay = -p.vy * .007; S.t = G.t; const spr = (k, v, to, st, da) => { S[v] += ((to - S[k]) * st - S[v] * da) * dt; S[k] += S[v] * dt; }; spr('hx', 'vhx', ax + sin(G.t * 2.1) * .7, 170, 10); spr('hy', 'vhy', clamp(ay, -7, 7), 190, 12); spr('skirt', 'vsk', clamp(sp * .022 + sin(p.runPh * 2) * sp * .006 - min(0, -p.vy) * .008, -4, 12), 120, 11); clothStep(S, p.vx, p.vy, p.face, dt); spr('cam', 'vcam', clamp(ax * 1.3 + ay * .8, -9, 9), 90, 6);
   // pose
   let tgt, k = 20; if (p.hurtT > 0) { tgt = POSE.hurt(G.t); k = 34; } else if (p.wind > 0) { tgt = POSE.squash(); k = 60; } else if (!p.ground) tgt = p.vy < -170 ? POSE.up() : p.vy < 150 ? POSE.apex() : POSE.fall(G.t); else if (p.landT > 0 && sp < 220) { tgt = POSE.land(); k = 30; } else if (sp > 200) { tgt = POSE.run(p.runPh); k = 32; } else if (sp > 15) tgt = POSE.walk(p.runPh); else if (p.cheerT > 0) tgt = POSE.cheer(G.t); else if (p.waveT > 0) tgt = POSE.wave(G.t); else { tgt = POSE.idle(G.t); k = 12; }
   if (p.atk > 0) { const a = p.atk > .27 ? POSE.wind() : POSE.hit(), n = (p.ground && sp < 60) ? 10 : 6; tgt = tgt.map((v, i) => i < n ? a[i] : v); k = 46; } else if (talk && talk.n < talk.txt.length && p.ground && sp < 20) tgt[4] += .5 + sin(G.t * 5) * .3, tgt[5] += .7;
