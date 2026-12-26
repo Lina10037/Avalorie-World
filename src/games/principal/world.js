@@ -65,26 +65,26 @@ function drawFW(g) {
 }
 
 /* ---------- Falas ---------- */
-const LINES = {
+const LINES = { // cada um fala de si na primeira pessoa
   G: {
-    start: ['Olha só... a Gabriella já tá pronta! E você aí, vai me ajudar a chegar naquela ponte hoje?'],
-    scene: ['Nossa, que lugar lindo... a Gabriella bem que sentiu que esse final de ano ia ser diferente.', 'Respira fundo e olha esse céu! A Gabriella vai lembrar disso o ano inteiro.'],
-    combo: ['Uau! Viu esse salto? Até a Gabriella se surpreendeu com você!', 'Continua assim que a Gabriella já tá ouvindo a plateia!'],
-    robot: ['Ih... olha aquele robô chapeado achando que manda na festa da Gabriella!'], drone: ['Drone intrometido! A Gabriella só dá entrevista depois da meia-noite.'], lantern: ['Que lanterninha agitada! Espera ela pousar e passa com a Gabriella.'], cannon: ['Cuidado com a serpentina! Esse canhão nem ensaiou pra festa.'], clock: ['Corre não, reloginho! A Gabriella ainda tem uns minutinhos.'], star: ['Aquela estrela tá elétrica... pula no tempo certo, tá?'],
-    low: ['Ei, calma aí... a Gabriella ainda não pode desistir agora!'], special: ['Ai, tira foto desse momento pra guardar com a gente!'], boss: ['Esse relógio gigante quer parar a virada? Não com a Gabriella e você aqui!'], bossend: ['O tempo é nosso agora! Vem, falta pouquinho.'],
-    final: ['Tá chegando... o coração da Gabriella já tá disparado. Eu sei que tem alguém esperando lá na ponte.'], idle: ['Oi? Ainda tá aí? A Gabriella tá esperando você...'], back: ['Voltamos! A Gabriella sabia que você não ia deixar por isso mesmo.']
+    start: ['Eu tô pronta! E você aí, vai me ajudar a chegar naquela ponte hoje?', 'Vem comigo! Tenho um encontro marcado na ponte do lago.'],
+    scene: ['Nossa, que lugar lindo... eu senti que esse final de ano ia ser diferente.', 'Respira fundo e olha esse céu! Vou lembrar disso o ano inteiro.'],
+    combo: ['Uau! Viu esse salto? Até eu me surpreendi com você!', 'Continua assim que eu já tô ouvindo a plateia!'],
+    robot: ['Ih... olha aquele robô de chapéu achando que manda na minha festa!'], drone: ['Drone intrometido! Só dou entrevista depois da meia-noite.'], lantern: ['Que lanterninha agitada! Espera ela descer e vem comigo.'], cannon: ['Cuidado com a serpentina! Esse canhão nem ensaiou pra festa.'], clock: ['Calma, reloginho! Eu ainda tenho uns minutinhos.'], star: ['Aquela estrela tá elétrica... pula no tempo certo, tá?'],
+    low: ['Ei, calma aí... eu ainda não posso desistir agora!'], special: ['Ai, tira uma foto desse momento pra gente guardar!'], boss: ['Esse relógio gigante quer parar a virada? Não com nós dois aqui!'], bossend: ['O tempo é nosso agora! Vem, falta pouquinho.'],
+    final: ['Tá chegando... meu coração já disparou. Eu sei que tem alguém me esperando na ponte.'], idle: ['Oi? Ainda tá aí? Eu tô te esperando...'], back: ['Voltamos! Eu sabia que você não ia deixar por isso mesmo.'], super: ['Explosão da Virada! Essa é pra vocês!'], febre: ['Tô pegando fogo! Não para agora!']
   },
   L: {
-    start: ['Ei, você mesmo! O Luiz Fernando já ajustou a câmera... só não deixa ele cair agora, combinado?'],
-    scene: ['Mudou tudo! O Luiz Fernando jura que ouviu fogos vindo ali de cima...', 'Esse enquadramento tá perfeito. O Luiz Fernando vai querer mil fotos daqui!'],
-    combo: ['Quem joga assim merece o like do canal! O Luiz Fernando tá voando!', 'Tá gravando? Diz que tá gravando! O Luiz Fernando não acredita nesse combo!'],
-    robot: ['Robô de chapeuzinho? O Luiz Fernando vai dar um flash nessa lataria!'], drone: ['Drone paparazzi de novo? Relaxa que o Luiz Fernando mostra quem tira a melhor foto!'], lantern: ['Lanterna pulando sozinha... o Luiz Fernando não botou isso no roteiro.'], cannon: ['Canhão desregulado lá em cima! Sai da mira com o Luiz Fernando.'], clock: ['Reloginho apressado vindo aí! Pula com o Luiz Fernando!'], star: ['Essa estrela-fogo dá uma foto linda... mas de longe, né?'],
-    low: ['Segura firme! Só mais um cuidado que o Luiz Fernando recupera o fôlego!'], special: ['Essa vai direto pro vídeo especial de final de ano!'], boss: ['O relógio gigante! O Luiz Fernando sempre quis filmar um chefão assim!'], bossend: ['Corta! Valeu! Essa cena ficou épica. Bora pra ponte.'],
-    final: ['Só mais uns passos... você sente também? A ponte do lago tá logo ali na frente.'], idle: ['Psiu! O Luiz Fernando tá em posição. É só você dar o play.'], back: ['Tomada dois! O Luiz Fernando tá pronto de novo com você.']
+    start: ['Ei, você mesmo! Já ajustei a câmera... só não me deixa cair, combinado?', 'Luz, câmera... corre! Vou precisar de você até a ponte.'],
+    scene: ['Mudou tudo! Juro que ouvi fogos vindo ali de cima...', 'Esse enquadramento tá perfeito. Vou querer mil fotos daqui!'],
+    combo: ['Quem joga assim merece um like! Eu tô voando!', 'Tá gravando? Diz que tá gravando! Eu não acredito nesse combo!'],
+    robot: ['Robô de chapeuzinho? Vou dar um flash nessa lataria!'], drone: ['Drone paparazzi de novo? Relaxa que eu mostro quem tira a melhor foto!'], lantern: ['Lanterna pulando sozinha... isso eu não botei no roteiro.'], cannon: ['Canhão desregulado lá em cima! Sai da mira comigo.'], clock: ['Reloginho apressado vindo aí! Pula comigo!'], star: ['Essa estrela-fogo dá uma foto linda... mas de longe, né?'],
+    low: ['Segura firme! Só mais um cuidado que eu recupero o fôlego!'], special: ['Essa vai direto pro vídeo especial de final de ano!'], boss: ['O relógio gigante! Eu sempre quis filmar um chefão assim!'], bossend: ['Corta! Valeu! Essa cena ficou épica. Bora pra ponte.'],
+    final: ['Só mais uns passos... você sente também? A ponte do lago tá logo ali.'], idle: ['Psiu! Eu tô em posição. É só você dar o play.'], back: ['Tomada dois! Tô pronto de novo.'], super: ['Sorri que lá vem flash! Explosão da Virada!'], febre: ['Modo turbo! Segura que eu tô impossível!']
   }
 };
 const nick = () => save.user;
-LINES.eu = { start: ['É agora! Faltam poucos passos para ver o abraço na ponte.'], combo: ['Isso! Que sequência linda!'], robot: ['Olha o robô de chapeuzinho!'], drone: ['Drone paparazzi! Cuidado com o flash.'], lantern: ['Lanterna pulando! Espera ela descer.'], cannon: ['Serpentina vindo de cima!'], clock: ['Reloginho apressado! Pula!'], star: ['Uma estrela-fogo... linda, mas quente.'], low: ['Só mais um cuidado. Dá para chegar!'], special: ['Esse momento vai ficar guardado.'], idle: ['Vamos? A ponte está logo ali.'], back: ['De novo! Agora vai.'], scene: ['Feliz 2027!'], final: ['Já dá para ver as luzes da ponte!'], boss: ['Um relógio gigante!'], bossend: ['O tempo é nosso!'] };
+LINES.eu = { start: ['É agora! Faltam poucos passos para ver o abraço na ponte.'], combo: ['Isso! Que sequência linda!'], robot: ['Olha o robô de chapeuzinho!'], drone: ['Drone paparazzi! Cuidado com o flash.'], lantern: ['Lanterna pulando! Espera ela descer.'], cannon: ['Serpentina vindo de cima!'], clock: ['Reloginho apressado! Pula!'], star: ['Uma estrela-fogo... linda, mas quente.'], low: ['Só mais um cuidado. Dá para chegar!'], special: ['Esse momento vai ficar guardado.'], idle: ['Vamos? A ponte está logo ali.'], back: ['De novo! Agora vai.'], scene: ['Feliz 2027!'], final: ['Já dá para ver as luzes da ponte!'], boss: ['Um relógio gigante!'], bossend: ['O tempo é nosso!'], super: ['Explosão da Virada!'], febre: ['Que sequência!'] };
 let talk = null, talkCd = 0, seen = {};
 function say(key, prio = 0) { if (G.state !== 'play' || G.fin) return; if (!prio && (talk || talkCd > 0)) return; if (talk && talk.prio > prio) return; const L = LINES[HW()][key], i = seen['_' + key] || 0; seen['_' + key] = i + 1; talk = { txt: L[i % L.length], n: 0, t: 0, prio, hold: 2.6 }; talkCd = 11; }
 function updTalk(dt) { talkCd -= dt; if (!talk) return; talk.t += dt; const n = floor(talk.t * 34); if (n > talk.n && talk.n < talk.txt.length) { talk.n = min(n, talk.txt.length); if (talk.n % 3 === 0 && talk.txt[talk.n - 1] !== ' ') SF.voice(HW()); } if (talk.n >= talk.txt.length) { talk.hold -= dt; if (talk.hold <= 0) talk = null; } }

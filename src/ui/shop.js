@@ -27,7 +27,7 @@ const ITEMS = {
   lacinho: { tab: 'pet', name: 'Lacinho Vermelho', cost: 150, d: 'Um charme para passear na vila.' },
   coleira: { tab: 'pet', name: 'Coleira Avalorie', cost: 220, d: 'Coleira vermelha com medalha dourada.' }
 };
-const TABS = { trajes: 'Trajes', melhorias: 'Melhorias', efeitos: 'Efeitos', consumiveis: 'Consumíveis', pet: 'Pet' };
+const TABS = { trajes: 'Trajes', melhorias: 'Melhorias', efeitos: 'Efeitos', consumiveis: 'Consumíveis' };
 
 /* ---------- Ícones ilustrados (caixa 132×100) ---------- */
 function drawIcon(g, id, t = 0) {
@@ -63,7 +63,7 @@ function drawIcon(g, id, t = 0) {
 let shopTab = 'trajes'; const coinIcon = () => { const c = document.createElement('canvas'); c.width = c.height = 48; paintCoin(c); return c; };
 function paintCoin(c) { const g = c.getContext('2d'); g.clearRect(0, 0, 48, 48); g.drawImage(coinSpr, 1, 1, 46, 46); }
 function renderShop() {
-  $('#shop .tabs').replaceChildren(...Object.entries(TABS).map(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === shopTab); b.onclick = () => { shopTab = k; SF.ui(); renderShop(); $('#shop .pb').scrollTop = 0; }; return b; }));
+  if (shopTab === 'pet') shopTab = 'trajes'; $('#shop .tabs').replaceChildren(...Object.entries(TABS).map(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === shopTab); b.onclick = () => { shopTab = k; SF.ui(); renderShop(); $('#shop .pb').scrollTop = 0; }; return b; }));
   $$('.wal').forEach(e => e.textContent = fmt(save.coins)); const box = $('#goods'); box.replaceChildren();
   for (const [id, it] of Object.entries(ITEMS)) { if (it.tab !== shopTab) continue; const el = document.createElement('article'); el.className = 'good'; const c = document.createElement('canvas'); c.width = 396; c.height = 300; const g = c.getContext('2d'); g.scale(3, 3); drawIcon(g, id, 1.2); const d = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p'), bt = document.createElement('button'); b.textContent = it.name; p.textContent = it.d; bt.className = 'btn';
     let own = false, lab = '', free = false; if (it.tab === 'trajes') { own = id === 'aurora' ? !!save.aurora : !!save.owned[id]; lab = !own && id === 'aurora' ? 'Chegue à ponte' : own ? (save.fit === id ? 'Vestindo' : 'Vestir') : ''; } if (it.tab === 'melhorias') { const l = save.lv[id]; own = l >= it.max; if (own) lab = it.max > 1 ? 'Nível máximo' : 'Comprado'; if (it.max > 1) b.textContent += ` · nível ${l}/${it.max}`; } if (it.tab === 'efeitos') { own = !!save.fx[id]; if (own) lab = save.fxOn[id] ? 'Ligado' : 'Desligado'; } if (it.tab === 'pet') { if (it.pack) b.textContent += save.petItems[id] ? ` · tem ${save.petItems[id]}` : ''; else if (save.petItems[id]) { own = true; lab = 'Comprado'; } } if (it.tab === 'consumiveis') { b.textContent += save.cons[id] ? ` · tem ${save.cons[id]}` : ''; }

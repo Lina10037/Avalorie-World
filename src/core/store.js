@@ -16,6 +16,7 @@ const freshSave = () => ({
   fx: { trail: 0, rainbow: 0, neon: 0 }, fxOn: { trail: 0, rainbow: 0, neon: 0 },
   cons: { shield: 0, coffee: 0, battery: 0, ticket: 0 }, sel: 'shield',
   petItems: { racao: 0, sabonete: 0, bolinha: 0, caminha: 0, lacinho: 0, coleira: 0 },
+  dia: { k: '', p: {}, c: [], s: 0, g: 0 }, vistos: {}, petUso: { roupa: '', truque: 0 },
   secrets: [], aurora: 0, showYear: 0, pets: {}, pet: '', best: {}, pending: {}
 });
 const freshSet = () => ({ mute: 0, ctl: 'auto', tap: 1 });
@@ -38,6 +39,7 @@ const lookOk = l => l === 'proprio' || (l === 'aurora' ? !!save.aurora : l === '
 
 function addCoins(n) { save.coins = max(0, save.coins + n); hudDirty = true; persist(); }
 function record(mode, pts) { // recorde local + envio
+  if (mode === 'principal') MISS.add('pontos', pts, 1);
   if (CLK.sim !== 'real') return false; // teste do ADM não vale recorde
   pts = floor(pts); const novo = pts > (save.best[mode] || 0); if (novo) save.best[mode] = pts; persistNow(); Net.submit(mode, pts); return novo;
 }

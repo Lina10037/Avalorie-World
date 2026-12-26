@@ -3,11 +3,22 @@
    ============================================================ */
 const IN = { l: 0, r: 0, jump: 0, down: 0, ax: 0, ay: 0 };
 const press = { jump() { if (G.state === 'play') P.buf = .12; }, attack() { if (G.state === 'play') P.atkBuf = .15; }, item() { if (G.state === 'play' && G.mode === 'principal' && !G.fin && !P.down) useItem(); } };
-const mult = () => 1 + min(4, floor(G.combo / 5)) * .15;
+const mult = () => (1 + min(4, floor(G.combo / 5)) * .15) * (G.febre > 0 ? 2 : 1);
+/* ---------- Explosão da Virada e Febre ---------- */
+function carga(n) { if (G.fin || !['principal', 'especial'].includes(G.mode)) return; const a = G.esp || 0; G.esp = min(100, a + n); if (a < 100 && G.esp >= 100) { SF.portal(); popup(P.x, P.y - 230, 'Explosão pronta!', '#ffe39a', 1); } }
+function febre() { if (G.febre > 0) return; G.febre = 9; SF.portal(); banner('Febre da Virada!', 'Pontos em dobro por 9 segundos'); say('febre', 2); for (let i = 0; i < 14; i++) coin(P.x + rand(60, V.w * .8), -rand(420, 900), { vx: rand(-20, 20), vy: 0, loose: 1 }); skyShow(4, .3); }
+function explosao() {
+  if (G.state !== 'play' || G.fin || P.down || !['principal', 'especial'].includes(G.mode)) return; if ((G.esp || 0) < 100) { SF.no(); return; } G.esp = 0; G.slow = .55; G.shake = 14; P.inv = max(P.inv, 2.4); P.cheerT = 1.1; MISS.add('super'); say('super', 3); corte(); SF.boom(1.5); SF.whistle(); vib(80); const cy = P.y - 80;
+  for (let i = 0; i < 4; i++) ring(P.x, cy, 260 + i * 190, ['#fff0c2', '#8fe3ff', '#ffb3c4', '#ffe39a'][i], .6 + i * .16); confetti(P.x, cy, 80, 640); sparks(P.x, cy, 34, '#ffe39a', 620, 8); for (let i = 0; i < 9; i++) firework(V.w * (i + .5) / 9, rand(V.gy * .14, V.gy * .55), rand(.7, 1.3), { rise: .1 + i * .07, snd: .4, y0: V.gy - 40 });
+  setTimeout(() => { if (G.state !== 'play') return; let n = 0; for (const e of [...G.ens]) if (!e.dead && e.x > G.cx - 60 && e.x < G.cx + V.w + 80) { defeat(e); n++; } G.shots.length = 0; if (G.boss) { hitBoss(6); n++; } addScore(150 + n * 40, P.x, P.y - 200); for (let i = 0; i < 8; i++) coin(P.x + rand(-80, 280), -rand(300, 560), { vx: rand(-40, 60), vy: 0, loose: 1 }); G.shake = 16; }, 260);
+}
+function corte() { // o rosto de quem está jogando atravessa a tela
+  const el = $('#corte'), g = el.firstElementChild.getContext('2d'), w = HW(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 520, 300); g.save(); g.beginPath(); g.moveTo(60, 20); g.lineTo(520, 0); g.lineTo(460, 280); g.lineTo(0, 300); g.closePath(); g.clip(); g.fillStyle = hgrad(g, 0, 520, '#1e3a8a', '#8a2a5c', '#f0a83c'); g.fillRect(0, 0, 520, 300); g.strokeStyle = 'rgba(255,248,231,.4)'; for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; g.lineWidth = 2 + (i % 4) * 3; g.beginPath(); g.moveTo(260 + cos(a) * 130, 150 + sin(a) * 90); g.lineTo(260 + cos(a) * 420, 150 + sin(a) * 420); g.stroke(); } drawFigure(g, w, HF(), 250, 560, 3.5, G.t, 'cheer', 'happy'); g.restore(); el.lastElementChild.textContent = w === 'eu' ? 'Explosão da Virada!' : HERO[w].name + '!'; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(corte.t); corte.t = setTimeout(() => el.classList.remove('on'), 1250);
+}
 function addScore(v, x, y, o = {}) { if (G.fin) return; const n = round(v * (o.raw ? 1 : mult())); let to = G.score + n; if (G.boss) to = max(G.score, min(to, 21400)); if (G.mode === 'principal') to = min(GOAL, to); gain(to - G.score); if (x !== undefined) popup(x, y, '+' + n, o.col, n >= 250); if (n >= 250 && x !== undefined) medal(x, y - 56); }
 function gain(d) { G.score += d; if (COOP) COOP.own += d; }
-function bumpCombo(n = 1) { const b = floor(G.combo / 5); G.combo += n; G.comboT = 3.4; G.maxCombo = max(G.maxCombo, G.combo); if (floor(G.combo / 5) > b) { popup(P.x, P.y - 190, `Combo ×${G.combo}`, '#8fe3ff', 1); if (G.combo === 10 || G.combo % 20 === 0) { medal(P.x, P.y - 250, 30); say('combo', 1); } } }
-function getCoins(n) { G.coins += n; save.coins += n; hudDirty = true; }
+function bumpCombo(n = 1) { const b = floor(G.combo / 5); G.combo += n; G.comboT = 3.4; G.maxCombo = max(G.maxCombo, G.combo); MISS.add('combo', G.combo, 1); carga(4 * n); if (floor((G.combo - n) / 15) < floor(G.combo / 15)) febre(); if (floor(G.combo / 5) > b) { popup(P.x, P.y - 190, `Combo ×${G.combo}`, '#8fe3ff', 1); if (G.combo === 10 || G.combo % 20 === 0) { medal(P.x, P.y - 250, 30); say('combo', 1); } } }
+function getCoins(n) { MISS.add('moedas', n); carga(1); G.coins += n; save.coins += n; hudDirty = true; }
 function useItem() {
   const k = save.sel; if (!save.cons[k] || k === 'ticket') { SF.no(); toast(k === 'ticket' ? 'O Ticket Revive é usado sozinho quando os corações acabam.' : 'Sem esse consumível. Compre na Loja!'); return; }
   save.cons[k]--; persist(); hudDirty = true; SF.item(); ring(P.x, P.y - 70, 120, '#8fe3ff', .6); sparks(P.x, P.y - 70, 14, '#8fe3ff');
@@ -20,7 +31,7 @@ function hurt(dir, soft) {
   if (P.hp <= 0) { if (COOP) { coopDown(); return; } if (G.mode === 'principal' && save.cons.ticket > 0) { save.cons.ticket--; persist(); P.hp = maxHp(); P.inv = 3; SF.portal(); popup(P.x, P.y - 200, 'Ticket Revive!', '#ffe39a', 1); medal(P.x, P.y - 260, 40); confetti(P.x, P.y - 80, 40); hudDirty = true; } else gameOver(); }
 }
 function defeat(e, x) {
-  if (e.dead) return; e.dead = 1; coopSend({ e: 'k', id: e.id }); G.kills++; G.stop = .04; G.shake = max(G.shake, 4); SF.pop(); bumpCombo(); const y = e.y - (e.k === 'robot' || e.k === 'clock' || e.k === 'lantern' ? 34 : 0), V0 = { robot: 60, drone: 75, lantern: 70, cannon: 95, clock: 85, star: 80 }[e.k];
+  if (e.dead) return; e.dead = 1; coopSend({ e: 'k', id: e.id }); G.kills++; MISS.add('kills'); carga(7); G.stop = .04; G.shake = max(G.shake, 4); SF.pop(); bumpCombo(); const y = e.y - (e.k === 'robot' || e.k === 'clock' || e.k === 'lantern' ? 34 : 0), V0 = { robot: 60, drone: 75, lantern: 70, cannon: 95, clock: 85, star: 80 }[e.k];
   addScore(V0, e.x, y - 40); confetti(e.x, y, 22); sparks(e.x, y, 12, e.k === 'lantern' || e.k === 'star' ? '#ff9a4a' : '#ffd97a', 300); ring(e.x, y, 76, '#fff0c2', .35); if (e.k === 'robot' || e.k === 'drone' || e.k === 'clock') for (let i = 0; i < 5; i++) part({ k: 'gear', x: e.x, y, vx: rand(-220, 220), vy: rand(-420, -120), g: 900, r: rand(6, 11), va: rand(-9, 9), col: pick(['#f6c453', '#9fb4dc', '#ffe39a']), life: 1.2 });
   if (chance(.62)) for (let i = 0, n = 1 + floor(rand(3)); i < n; i++) coin(e.x, y, { vx: rand(-120, 160), vy: rand(-430, -260), loose: 1 });
 }
@@ -70,7 +81,7 @@ function updPlayer(dt) {
   // squash & stretch por mola
   p.sqv += (-p.sq * 260 - p.sqv * 17) * dt; p.sq = clamp(p.sq + p.sqv * dt, -.26, .24);
   // molas do cabelo, saia e câmera
-  const S = p.S, ax = -p.vx * p.face * .012, ay = -p.vy * .007; S.t = G.t; const spr = (k, v, to, st, da) => { S[v] += ((to - S[k]) * st - S[v] * da) * dt; S[k] += S[v] * dt; }; spr('hx', 'vhx', ax + sin(G.t * 2.1) * .7, 170, 10); spr('hy', 'vhy', clamp(ay, -7, 7), 190, 12); spr('skirt', 'vsk', clamp(sp * .022 + sin(p.runPh * 2) * sp * .006 - min(0, -p.vy) * .008, -4, 12), 120, 11); clothStep(S, p.vx, p.vy, p.face, dt); spr('cam', 'vcam', clamp(ax * 1.3 + ay * .8, -9, 9), 90, 6);
+  const S = p.S, ax = -p.vx * p.face * .012, ay = -p.vy * .007; S.t = G.t; S.vira = 1; const spr = (k, v, to, st, da) => { S[v] += ((to - S[k]) * st - S[v] * da) * dt; S[k] += S[v] * dt; }; spr('hx', 'vhx', ax + sin(G.t * 2.1) * .7, 170, 10); spr('hy', 'vhy', clamp(ay, -7, 7), 190, 12); spr('skirt', 'vsk', clamp(sp * .022 + sin(p.runPh * 2) * sp * .006 - min(0, -p.vy) * .008, -4, 12), 120, 11); clothStep(S, p.vx, p.vy, p.face, dt); spr('cam', 'vcam', clamp(ax * 1.3 + ay * .8, -9, 9), 90, 6);
   // pose
   let tgt, k = 20; if (p.hurtT > 0) { tgt = POSE.hurt(G.t); k = 34; } else if (p.wind > 0) { tgt = POSE.squash(); k = 60; } else if (!p.ground) tgt = p.vy < -170 ? POSE.up() : p.vy < 150 ? POSE.apex() : POSE.fall(G.t); else if (p.landT > 0 && sp < 220) { tgt = POSE.land(); k = 30; } else if (sp > 200) { tgt = POSE.run(p.runPh); k = 32; } else if (sp > 15) tgt = POSE.walk(p.runPh); else if (p.cheerT > 0) tgt = POSE.cheer(G.t); else if (p.waveT > 0) tgt = POSE.wave(G.t); else { tgt = POSE.idle(G.t); k = 12; }
   if (p.atk > 0) { const a = p.atk > .27 ? POSE.wind() : POSE.hit(), n = (p.ground && sp < 60) ? 10 : 6; tgt = tgt.map((v, i) => i < n ? a[i] : v); k = 46; } else if (talk && talk.n < talk.txt.length && p.ground && sp < 20) tgt[4] += .5 + sin(G.t * 5) * .3, tgt[5] += .7;
@@ -144,7 +155,7 @@ function updPick(dt) {
 /* ---------- Passo do jogo ---------- */
 function step(dt) {
   if (G.mode === 'vila') return stepVila(dt);
-  G.t += dt; updTalk(dt); if (G.comboT > 0) { G.comboT -= dt; if (G.comboT <= 0) G.combo = 0; }
+  G.t += dt; updTalk(dt); if (G.febre > 0 && !G.fin) { G.febre -= dt; if (chance(dt * 26)) part({ k: 'ember', x: P.x + rand(-22, 22), y: P.y - rand(5, 120), vy: rand(-110, -30), vx: -P.vx * .15, r: rand(3, 6), life: .7 }); if (chance(dt * 1.6)) firework(rand(V.w), rand(V.gy * .1, V.gy * .4), rand(.4, .8), { snd: 0 }); } if (G.comboT > 0) { G.comboT -= dt; if (G.comboT <= 0) G.combo = 0; }
   for (const q of G.plats) if (q.mv) { const t = G.t * 1.1 + q.ph, ox = q.x; if (q.mv === 1) q.y = q.y0 + sin(t) * 34; else { q.bx = q.bx ?? q.x; q.x = q.bx + sin(t) * 54; } q.dx = q.x - ox; }
   updPlayer(dt); if (G.state !== 'play') return;
   if (!G.fin) {
@@ -179,7 +190,7 @@ function updFinale(dt) {
   const f = G.fin; f.t += dt; f.ct += dt; f.mv = 0;
   if (f.esp && f.st !== 'hug') return espFinale(f, dt);
   if (f.st === 'go') { const d = f.BX - 62 - P.x; f.sp = P.x > f.x0 - 120 ? 118 : 335; if (d > 4) f.mv = 1; else { f.st = 'look'; f.ct = 0; P.vx = 0; } }
-  else if (f.st === 'look') { if (f.ct > 1.5 && !f.other) f.other = { x: min(f.BX + f.L + 40, G.cx + V.w + 60), ph: 0, S: { t: 0, hx: 0, hy: 0, skirt: 1, cam: 0 } }; if (f.other) { const o = f.other, tx = f.BX + 62; o.S.t = G.t; o.S.hx = sin(G.t * 2.2) * 1.4; o.S.cam = sin(o.ph) * 2; if (o.x > tx) { o.x -= 104 * dt; o.ph += dt * 6.5; if (o.x < f.BX + 210) P.waveT = .3; } else { f.st = 'near'; f.ct = 0; } } }
+  else if (f.st === 'look') { if (f.ct > 1.5 && !f.other) f.other = { x: min(f.BX + f.L + 40, G.cx + V.w + 60), ph: 0, S: { t: 0, hx: 0, hy: 0, skirt: 1, cam: 0, vira: 1 } }; if (f.other) { const o = f.other, tx = f.BX + 62; o.S.t = G.t; o.S.vira = 1; o.S.hx = sin(G.t * 2.2) * 1.4; o.S.cam = sin(o.ph) * 2; if (o.x > tx) { o.x -= 104 * dt; o.ph += dt * 6.5; if (o.x < f.BX + 210) P.waveT = .3; } else { f.st = 'near'; f.ct = 0; } } }
   else if (f.st === 'near') { if (f.ct > .8) { const o = f.other; if (P.x < f.BX - 25) { f.sp = 62; f.mv = 1; } else P.vx = 0; if (o.x > f.BX + 25) { o.x -= 62 * dt; o.ph += dt * 5; } if (P.x >= f.BX - 26 && o.x <= f.BX + 26) { f.st = 'hug'; f.ct = 0; SF.portal(); } } }
   else if (f.st === 'hug') { P.vx = 0; f.back = damp(f.back, 1, 3.4, dt); f.hug = damp(f.hug, f.ct > .5 ? 1 : 0, 2.3, dt); f.fw -= dt; if (f.fw <= 0 && f.ct > 1) { f.fw = rand(.28, .75); const n = chance(.22) ? 3 : 1; for (let i = 0; i < n; i++) firework(rand(V.w * .06, V.w * .94), rand(V.gy * .2, V.gy * .5), rand(.75, 1.3), { snd: rand(.35, .8), n: 64 }); }
     if (f.ct > 4.2 && !f.cap) { f.cap = 1; $('#endcap').classList.add('on'); } if (f.ct > 9 && !f.tit) { f.tit = 1; $('#endcap').classList.remove('on'); $('#endtitle').classList.add('on'); } if (f.ct > 13 && !f.btn) { f.btn = 1; showEnd(); } }

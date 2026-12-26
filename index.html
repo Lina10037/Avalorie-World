@@ -22,8 +22,8 @@
 <!-- ===== HUD ===== -->
 <div id="hud">
   <div class="hl"><canvas id="face" width="128" height="128"></canvas><div><div id="hearts"></div><div id="hname"></div><div class="purse"><canvas class="cn" width="48" height="48"></canvas><span id="hcoins">0</span></div></div></div>
-  <div class="hc"><div id="score">0</div><div id="bar"><i></i><canvas id="barlogo" width="64" height="64"></canvas></div><div id="combo"></div></div>
-  <div class="hv"><button id="room" class="pill glass" data-act="room" aria-label="Trocar de sala"></button><span id="secs" class="pill glass"></span><span id="clk" class="pill glass"></span></div>
+  <div class="hc"><div id="score">0</div><div id="bar"><i></i><canvas id="barlogo" width="64" height="64"></canvas></div><div id="combo"></div><div id="esp"><i></i><span>Explosão da Virada</span></div></div>
+  <div class="hv"><button id="room" class="pill glass" data-act="room" aria-label="Trocar de sala"></button><span id="secs" class="pill glass"></span><span id="clk" class="pill glass"></span><button id="missb" class="pill glass" data-act="missoes">Missões</button></div>
   <div class="hr"><button class="ico glass" data-act="mute" aria-label="Desligar som"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.300a8 8 0 0 1 0 11.400"/><path class="x" d="m16 9.500 5 5m0-5-5 5"/></svg></button><button class="ico glass" data-act="pause" aria-label="Pausar"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.200" height="14" rx="1.800"/><rect x="13.800" y="5" width="4.200" height="14" rx="1.800"/></svg></button></div>
 </div>
 <div id="mini"><b id="mt"></b><span id="ms"></span><div class="mb"><i></i></div><div class="mn"><i></i></div></div>
@@ -35,13 +35,15 @@
 <button id="cta" class="btn main" data-act="stage"></button>
 <button id="act" class="btn glass"></button>
 
-<div id="petui"><div class="pt glass"><b id="petname"></b><span id="petlove"></span><div id="petbars"></div></div><div class="pbt"><div id="petacts"><button class="btn main" data-pet="alimentar">Alimentar</button><button class="btn main" data-pet="limpar">Dar banho</button><button class="btn main" data-pet="brincar">Brincar</button><button class="btn main" data-pet="dormir">Dormir</button><button class="btn main" data-pet="carinho">Carinho</button></div><div id="petlist"></div></div></div>
+<div id="corte"><canvas width="520" height="300"></canvas><b></b></div>
+<div id="petui"><div class="pt glass"><b id="petname"></b><span id="petlove"></span><div id="petbars"></div></div><div class="pbt"><div id="petacts"><button class="btn main" data-pet="comida">Alimentar</button><button class="btn soft" data-pet="limpar">Dar banho</button><button class="btn soft" data-pet="brincar">Brincar</button><button class="btn soft" data-pet="dormir">Dormir</button><button class="btn soft" data-pet="carinho">Carinho</button><button class="btn soft" data-pet="truque">Truque</button><button class="btn main" data-pet="petiscos">Chuva de Petiscos</button><button class="btn main" data-act="petloja">Mercadinho</button></div><div id="petlist"></div></div></div>
 <div id="impb"><button id="bkill" class="btn">Tirar de cena</button><button id="bsab" class="btn">Sabotar</button></div>
 
 <!-- ===== Toque ===== -->
 <div id="touch">
   <div id="joy" aria-label="Direcional"><i></i></div>
   <button class="tb" id="tatk" aria-label="Atacar"><svg viewBox="0 0 24 24" fill="#fff8e7"><path d="m12 2 2.300 6.400L21 6.500l-3.700 5.500 3.700 5.500-6.700-1.900L12 22l-2.300-6.400L3 17.500 6.700 12 3 6.500l6.700 1.900z"/></svg></button>
+  <button class="tb" id="tesp" aria-label="Explosão da Virada"><i></i><svg viewBox="0 0 24 24" fill="#fff8e7"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></button>
   <button class="tb" id="tjump" aria-label="Pular"><svg viewBox="0 0 24 24" fill="none" stroke="#fff8e7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13.500 7-7 7 7M12 7v12"/></svg></button>
 </div>
 <div id="itembox"><button id="swap" class="glass" aria-label="Trocar consumível"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></button><button id="item" class="glass" aria-label="Usar consumível"><canvas width="96" height="96"></canvas><b>0</b></button></div>
@@ -82,7 +84,10 @@
 <section id="shop" class="screen"><div class="panel glass"><div class="ph"><h2>Loja Avalorie</h2><div class="purse"><canvas class="cn" width="48" height="48"></canvas><span class="wal">0</span></div><button class="ico glass" data-act="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="tabs" role="tablist"></div><div class="pb"><div id="goods"></div></div></div></section>
 <section id="rank" class="screen"><div class="panel glass"><div class="ph"><h2>Mural de Rankings</h2><button class="ico glass" data-act="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="tabs" id="rtabs" role="tablist"></div><div class="pb"><div class="pod"></div><ol class="rk"></ol><p id="rkst"></p></div></div></section>
 
-<section id="pause" class="screen"><div class="panel glass"><h2>Pausa</h2><button class="btn main" data-act="resume">Continuar</button><button class="btn soft vl" data-act="edit">Meu personagem</button><button class="btn soft" data-act="rank">Rankings</button><button class="btn soft nv" data-act="vila">Voltar à vila</button><button class="btn soft vl" data-act="room">Trocar de sala</button><button class="btn soft so-adm" data-act="adm">Painel ADM</button><button class="btn soft" data-act="full">Tela cheia</button><button class="btn soft vl" data-act="account">Trocar de conta</button>
+<section id="missoes" class="screen"><div class="panel glass"><div class="ph" style="padding:0"><h2>Missões do dia</h2><button class="ico glass" data-act="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="presente"></div><div id="mlista"></div><p class="hint" id="mhint"></p></div></section>
+<section id="petloja" class="screen"><div class="panel glass"><div class="ph"><h2>Mercadinho Pet</h2><div class="purse"><canvas class="cn" width="48" height="48"></canvas><span class="wal">0</span></div><button class="ico glass" data-act="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="tabs" id="ptabs" role="tablist"></div><div class="pb"><p class="hint" id="pdica"></p><div id="pgoods"></div></div></div></section>
+<section id="coach" class="screen"><div class="panel glass"><div class="coh"><canvas id="cof" width="260" height="260"></canvas><div><b id="con"></b><p id="cot"></p></div></div><h2 id="cotit"></h2><ul id="col"></ul><button class="btn main" id="cook">Começar</button></div></section>
+<section id="pause" class="screen"><div class="panel glass"><h2>Pausa</h2><button class="btn main" data-act="resume">Continuar</button><button class="btn soft vl" data-act="edit">Meu personagem</button><button class="btn soft" data-act="rank">Rankings</button><button class="btn soft nv" data-act="vila">Voltar à vila</button><button class="btn soft vl" data-act="room">Trocar de sala</button><button class="btn soft vl" data-act="tutorial">Ver o tutorial</button><button class="btn soft so-adm" data-act="adm">Painel ADM</button><button class="btn soft" data-act="full">Tela cheia</button><button class="btn soft vl" data-act="account">Trocar de conta</button>
   <div class="set"><label for="ctl">Controles</label><select id="ctl"><option value="auto">Auto</option><option value="pc">PC (teclado)</option><option value="mobile">Mobile (toque)</option></select><label class="ck"><input type="checkbox" id="tapw"> Tocar no chão para andar na vila</label></div>
   <button class="tiny" data-act="reset">Resetar progresso</button><p class="keys" id="keys"></p></div></section>
 
@@ -100,6 +105,7 @@
 
 <div id="dlg" role="dialog" aria-live="polite"><div class="glass"><canvas id="dface" width="160" height="160"></canvas><div><b id="dname"></b><p id="dtxt"></p><div id="dopt"></div></div></div></div>
 <div id="inv" role="alertdialog"><div class="glass"><canvas width="140" height="140"></canvas><div><b id="invt"></b><p id="invp"></p><div class="row"><button class="btn main" id="invy">Aceitar</button><button class="btn soft" id="invn">Agora não</button></div></div></div></div>
+<div id="tuto" role="dialog" aria-live="polite"><div class="glass"><canvas id="tuf" width="200" height="200"></canvas><div><b id="tun"></b><p id="tut"></p><div class="row"><button class="btn main" id="tuok">Continuar</button><button class="tiny" id="tuskip">Pular tutorial</button></div></div></div></div>
 <div id="toast" class="glass" role="status"></div>
 <div id="load"><canvas class="lg" width="256" height="256"></canvas>Acendendo as luzes da vila...</div>
 
@@ -116,6 +122,7 @@
 <script src="src/art/avatar.js"></script>
 <script src="src/art/pecas.js"></script>
 <script src="src/art/ilustrado.js"></script>
+<script src="src/art/virada.js"></script>
 <script src="src/core/audio.js"></script>
 <script src="src/core/clima.js"></script>
 <script src="src/net/net.js"></script>
@@ -129,7 +136,10 @@
 <script src="src/games/impostor.js"></script>
 <script src="src/vila/vila.js"></script>
 <script src="src/vila/show.js"></script>
+<script src="src/vila/palco.js"></script>
 <script src="src/ui/shop.js"></script>
+<script src="src/ui/missoes.js"></script>
+<script src="src/ui/tutorial.js"></script>
 <script src="src/ui/ranking.js"></script>
 <script src="src/ui/account.js"></script>
 <script src="src/ui/screens.js"></script>

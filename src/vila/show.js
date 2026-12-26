@@ -1,19 +1,21 @@
 /* ============================================================
    SHOW DA VIRADA — Gabriella canta Janelas da Paz às 00:00
-   Os dois são os recortes da ilustração original, animados por um
-   shader (boca, olhos, respiração, cabeça, coque e vestido).
+   Os dois são a ilustração original articulada (veja palco.js), com um
+   shader na cabeça para boca, olhos e cachos.
    Os cortes de câmera seguem o tempo da música.
    ============================================================ */
 // início de cada verso, em segundos (a letra é lida do próprio MP3)
 const VERSOS = [13.9, 18.4, 22.9, 27.4, 32, 36, 40.2, 43.2, 46.2, 49.2, 52.2, 55.2, 69, 73.4, 77.8, 82.2, 87, 90.3, 93.5, 96.5, 99.5, 102.5, 105.500, 108.5, 112, 117.3, 122.6, 128.1, 138, 141, 144, 147, 150, 153, 163.9, 168], VOZ_FIM = 175;
 const VOZ = [[13.6, 59.5], [68.7, 133.5], [137.7, 157.500], [163.6, 175.500]]; // trechos cantados
 const REFRAO = [[40.2, 58.4], [93.5, 111.8], [138, 156.400]];
-/* [começo, tipo, opções]  tipos: vila (câmera na praça), medio, perto, dupla */
+/* [começo, tipo, opções]
+   vila: câmera na praça · geral, medio, perto, dupla, luiz: câmera no palco · publico: câmera na plateia */
 const CORTES = [
-  [0, 'vila', [[672, 378, 1.04], [880, 500, 2.3]]], [8.6, 'vila', [[880, 520, 2.8], [880, 515, 3.5]]], [13.2, 'medio'], [22.6, 'perto'], [31.7, 'medio'],
-  [40, 'vila', [[900, 420, 1.7], [900, 330, 1.35]]], [46, 'medio', 'castelo'], [52, 'dupla', 'castelo'], [58.6, 'vila', [[980, 240, 2], [900, 300, 1.4]]],
-  [68.6, 'medio'], [77.6, 'dupla'], [86.8, 'perto'], [93.3, 'vila', [[880, 500, 2.4], [860, 380, 1.3]]], [99.3, 'dupla', 'castelo'], [105.3, 'medio', 'castelo'],
-  [111.8, 'perto', 'castelo'], [122.4, 'dupla', 'castelo'], [133, 'vila', [[1100, 420, 1.8], [900, 260, 1.5]]], [137.8, 'dupla', 'castelo'], [144, 'vila', [[900, 340, 1.3], [880, 440, 1.9]]], [150, 'medio', 'castelo'], [157, 'dupla'], [163.6, 'perto'], [171, 'medio', 'castelo'], [175.800, 'vila', [[880, 460, 2], [760, 340, 1.02]]]
+  [0, 'vila', [[672, 378, 1.04], [880, 500, 2.3]]], [6, 'geral'], [10.4, 'publico'], [13.2, 'medio'], [18.3, 'dupla'], [22.7, 'perto'], [27.2, 'luiz'], [31.7, 'geral'], [35.9, 'medio'],
+  [40, 'geral', 'castelo'], [44, 'publico'], [47, 'dupla', 'castelo'], [51, 'perto', 'castelo'], [54.4, 'vila', [[900, 420, 1.9], [880, 480, 2.6]]], [58.5, 'luiz'], [62, 'geral'], [65.4, 'publico'],
+  [68.6, 'medio'], [73.2, 'dupla'], [77.6, 'perto'], [82, 'geral'], [86.8, 'medio'], [93.3, 'geral', 'castelo'], [97, 'publico'], [100, 'perto', 'castelo'], [104, 'dupla', 'castelo'], [108, 'vila', [[880, 480, 2.6], [860, 380, 1.4]]],
+  [111.7, 'perto'], [117.2, 'dupla'], [122.4, 'dupla', 'castelo'], [128, 'perto', 'castelo'], [133, 'publico'], [137.8, 'geral', 'castelo'], [142, 'dupla', 'castelo'], [146, 'publico'], [149.4, 'medio', 'castelo'], [153, 'geral', 'castelo'],
+  [157, 'luiz'], [160.4, 'dupla'], [163.6, 'perto'], [168, 'dupla', 'castelo'], [172, 'publico'], [175.8, 'vila', [[880, 470, 2.4], [760, 340, 1.02]]]
 ];
 const BON = { // medidas em pixels dos recortes
   G: { img: 'gabi', w: 316, h: 604, mouth: [188.5, 162, 15.500, 182], teeth: 1, eyes: [168, 121, 212, 126], er: [13, 10.500], neck: [186, 190], waist: 350, topo: 74, seda: 1 },
@@ -71,7 +73,7 @@ const SHOW = {
   step(dt) {
     if (this.re && !SONG.el && !this.parado) this.t += dt; const t = this.t = this.now(), L = this.len(); if (this.re && (t >= L - .3 || (SONG.el && SONG.el.ended))) return this.close(); if (!this.re && phase() !== 'show') return this.close();
     if (!this.re && SONG.el && SONG.on && !SONG.el.paused && abs(SONG.el.currentTime - t) > .4 && performance.now() > (this.syn || 0)) { this.syn = performance.now() + 4000; SONG.el.currentTime = t; }
-    songLevel(t); const canta = VOZ.some(v => t > v[0] && t < v[1]), ch = this.ref = REFRAO.some(r => t >= r[0] && t < r[1]), mv = canta ? (.18 + SONG.mid * .82) * (.55 + .45 * abs(sin(t * 7.3) * cos(t * 2.9))) : 0; this.open_ = damp(this.open_, mv * 14, 20, dt); if (this.parado) return;
+    songLevel(t); const canta = VOZ.some(v => t > v[0] && t < v[1]), ch = this.ref = REFRAO.some(r => t >= r[0] && t < r[1]), mv = canta ? (.18 + SONG.mid * .82) * (.55 + .45 * abs(sin(t * 7.3) * cos(t * 2.9))) : 0; this.open_ = damp(this.open_, mv * 14, 20, dt); if (this.parado) return; palcoStep(t, dt, clamp(this.open_ / 14));
     this.avg = lerp(this.avg || SONG.low, SONG.low, .04); this.bt -= dt; this.beat = max(0, this.beat - dt * 3.2); if (SONG.low > this.avg * 1.09 && this.bt <= 0) { this.beat = 1; this.bt = .32; this.batida(t, ch); }
     if (ch !== this.was) { this.was = ch; if (ch) { this.chuva(130); for (let i = 0; i < 7; i++) this.fogo(i * .14, 1); } } if (chance(dt * (ch ? 16 : 3))) this.chuva(1); if (t > 176 && chance(dt * 4)) this.fogo(0, 1);
     for (const c of this.conf) { c.x += (c.vx + sin(G.t * 3 + c.p) * 26) * dt; c.y += c.vy * dt; c.vy = min(c.vy + 60 * dt, 90 + c.z * 60); c.vx *= .99; c.a += c.va * dt; } this.conf = this.conf.filter(c => c.y < V.ch + 30);
@@ -91,24 +93,14 @@ const SHOW = {
   },
   cena(g, C, u, dpr) {
     if (C[1] === 'vila') { const [a, b] = C[2], e = smooth(u), base = max(V.cw / PW, V.ch / PH), s = base * lerp(a[2], b[2], e), w = V.cw / s, h = V.ch / s; VC.s = s; VC.x = clamp(lerp(a[0], b[0], e), w / 2, PW - w / 2); VC.y = clamp(lerp(a[1], b[1], e), h / 2, PH - h / 2); drawVila(g, G.dt || .016); return; }
-    const t = this.t, W = V.cw, H = V.ch, por = V.portrait, castelo = C[2] === 'castelo', z = 1 + u * .07; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-    // fundo da própria pintura, fora de foco
-    const [bx, by, bw, bh] = castelo ? [560, 0, 780, 440] : [796, 424, 176, 118], cv = this.bg || (this.bg = {}), key = castelo ? 'c' : 'p'; if (!cv[key]) { const q = castelo ? 390 : 74, m = mk(q, q * bh / bw), mg = m.getContext('2d'); mg.imageSmoothingQuality = 'high'; mg.drawImage(IMG.noite, bx, by, bw, bh, 0, 0, m.width, m.height); cv[key] = m; } const s = max(W / bw, H / bh) * z, ox = W / 2 - bw * s / 2 + sin(t * .16) * 14, oy = H / 2 - bh * s / 2; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(cv[key], ox, oy, bw * s, bh * s);
-    if (castelo) { g.save(); g.translate(ox - bx * s, oy - by * s); g.scale(s, s); drawFW(g); g.restore(); } else { g.fillStyle = `rgba(20,10,40,${.3 - this.beat * .08})`; g.fillRect(0, 0, W, H); }
-    this.luzes(g, W, H, t, castelo);
-    // os dois
-    const T = G.t, bl = q => { const b = (T * .27 + q) % 1; return b > .965 ? sin((b - .965) / .035 * PI) : 0; }, bt = this.beat, mG = { t: T, sway: sin(T * .9) * 9 + sin(T * 1.8) * 2, head: sin(T * .9 - .5) * .05 + sin(T * 2.2) * .012 + this.open_ * .0016, open: this.open_, blink: max(bl(0), C[1] === 'perto' && this.open_ > 9 ? .0 : 0), bun: sin(T * .9 - 1.1) * 3.4 + bt * sin(T * 9) * 1.1, sk: 5 + VENTO * .12 + bt * 2.4, br: sin(T * 1.9) * 1.6 + bt * 1.3 }, mL = { t: T, sway: sin(T * .9 + .5) * 7, head: sin(T * .9) * .045 + bt * .008, open: 0, blink: bl(.4), bun: sin(T * .9 - 1) * 2, sk: .4, br: sin(T * 1.7) * 1.4 + bt };
-    const dupla = C[1] === 'dupla', vis = C[1] === 'perto' ? (por ? 330 : 300) : dupla ? (por ? 560 : 455) : por ? 455 : 420, k = min(H * (por ? .84 : .97) / vis, W * (dupla ? 1.16 : 1.5) / (dupla ? 560 : 316)) * (1 + u * .05), top = por ? H * .2 : H * .055, drop = (B, y0) => max(y0, H - (B.h - 6) * k); // nunca mostra o corte de baixo
-    const g0 = [W / 2 - (dupla ? 250 : 186) * k + (dupla ? 0 : -W * .0), drop(BON.G, top + (dupla ? 22 * k : 0))];
-    if (dupla) { boneco(g, 'L', W / 2 + 6 * k, drop(BON.L, top), k, mL); }
-    glow(g, g0[0] + 180 * k, g0[1] + 160 * k, 330 * k, '#ffd9a0', .16 + bt * .08); boneco(g, 'G', g0[0], g0[1], k, mG); this.mic(g, g0[0], g0[1], k, mG); this.plateia(g, W, H, t, C[1] === 'perto' ? .6 : 1);
+    const t = this.t, W = V.cw, H = V.ch, por = V.portrait, castelo = C[2] === 'castelo', tipo = C[1], b = batida(t), e = smooth(u); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true;
+    if (tipo === 'publico') { plateiaFrente(g, W, H, b, t, 1 + u * .12); return; }
+    // enquadramento: ponto olhado (x, y) e quanto cabe na tela (largura, altura), no tamanho do corpo
+    const G1 = PALCO.G, L1 = PALCO.L, m = (G1.x + L1.x) / 2, Q = { geral: [26, por ? -96 : -118, lerp(por ? 330 : 640, por ? 270 : 540, e), 330], medio: [G1.x + 14, -88, lerp(210, 180, e), lerp(188, 170, e)], perto: [G1.x + 3, -114, lerp(118, 98, e), lerp(96, 84, e)], dupla: [m, por ? -84 : -92, lerp(abs(L1.x - G1.x) + (por ? 150 : 112), abs(L1.x - G1.x) + (por ? 128 : 88), e), lerp(196, 176, e)], luiz: [L1.x + 6, -92, lerp(150, 126, e), lerp(150, 130, e)] }[tipo], s = min(W / Q[2], H / Q[3]) * (1 + pulso(b, 2) * .012 + (PALCO.zoom || 0) * .06), cx = Q[0] + sin(G.t * .5) * 4, cy = Q[1] + sin(G.t * .37) * 2, py = por ? .5 : .48;
+    if (castelo) { const [bx, by, bw, bh] = [560, 0, 780, 440], cv = this.bg || (this.bg = {}); if (!cv.c) { const q = mk(390, 220), mg = q.getContext('2d'); mg.imageSmoothingQuality = 'high'; mg.drawImage(IMG.noite, bx, by, bw, bh, 0, 0, 390, 220); cv.c = q; } const z = max(W / bw, H / bh) * (1.04 + u * .05), ox = W / 2 - bw * z / 2 + sin(t * .16) * 14, oy = H / 2 - bh * z / 2; g.imageSmoothingQuality = 'high'; g.drawImage(cv.c, ox, oy, bw * z, bh * z); g.save(); g.translate(ox - bx * z, oy - by * z); g.scale(z, z); drawFW(g); g.restore(); }
+    g.save(); g.translate(W / 2, H * py); g.scale(s, s); g.translate(-cx, -cy); cenaPalco(g, t, b, castelo, (H * py) / s - cy); g.restore();
+    if (tipo !== 'perto') plateiaCostas(g, W, H, b, t, (tipo === 'geral' ? 1.15 : 1.3) * (por ? 1.7 : 1)); const v = g.createRadialGradient(W / 2, H * .46, min(W, H) * .4, W / 2, H * .5, max(W, H) * .75); v.addColorStop(0, 'rgba(8,10,36,0)'); v.addColorStop(1, 'rgba(8,10,36,.62)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
   },
-  mic(g, x, y, k, m) { // pedestal dourado, com as mãos dela segurando
-    const S = yy => { const u = 1 - yy / BON.G.h; return m.sway * u * (.35 + u); }, X = 204, pt = yy => [X + S(yy), yy]; g.save(); g.translate(x, y); g.scale(k, k); g.lineCap = 'butt'; for (const [a, b] of [[222, 362], [401, 620]]) { const A = pt(a), B = pt(b); g.strokeStyle = '#6a4212'; g.lineWidth = 6.4; g.beginPath(); g.moveTo(...A); g.lineTo(...B); g.stroke(); g.strokeStyle = '#e9b64c'; g.lineWidth = 4.4; g.stroke(); g.strokeStyle = '#fff0bd'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(A[0] - 1, A[1]); g.lineTo(B[0] - 1, B[1]); g.stroke(); }
-    const q = pt(206); g.translate(q[0], q[1]); g.rotate(-.16); rr(g, -5, 6, 10, 24, 3); g.fillStyle = hgrad(g, -5, 5, '#8a5a1c', '#ffe08a', '#a06a22'); g.strokeStyle = '#4a2c0c'; g.lineWidth = 1.6; g.fill(); g.stroke(); ell(g, 0, -4, 11, 13); g.fillStyle = hgrad(g, -11, 11, '#a87426', '#fff0b8', '#b8842e'); g.fill(); g.stroke(); g.save(); ell(g, 0, -4, 11, 13); g.clip(); g.strokeStyle = 'rgba(90,54,14,.55)'; g.lineWidth = .8; for (let i = -14; i < 16; i += 3) { g.beginPath(); g.moveTo(i - 8, -18); g.lineTo(i + 8, 10); g.moveTo(i + 8, -18); g.lineTo(i - 8, 10); g.stroke(); } g.restore(); rr(g, -11.500, 3, 23, 4.6, 2); g.fillStyle = '#ffe39a'; g.fill(); g.stroke(); g.restore();
-  },
-  luzes(g, W, H, t, castelo) { const C = ['#ffcf80', '#ff9fd0', '#8fd8ff', '#c9a2ff', '#ffe39a']; g.save(); g.globalCompositeOperation = 'lighter'; const n = 5; for (let i = 0; i < n; i++) { const x = W * (.06 + i * .22), a = sin(t * (.5 + i * .07) + i * 1.7) * .34 + (.5 - i / (n - 1)) * -.5, w = H * .15, al = (castelo ? .1 : .2) + this.beat * .13; g.save(); g.translate(x, -20); g.rotate(a); for (const [ww, q] of [[w, .5], [w * .55, .7]]) { g.fillStyle = vgrad(g, 0, H * 1.15, rgba(C[i], al * q), rgba(C[i], 0)); g.beginPath(); g.moveTo(-6, 0); g.lineTo(6, 0); g.lineTo(ww, H * 1.15); g.lineTo(-ww, H * 1.15); g.fill(); } g.restore(); glow(g, x, -6, 60, C[i], .6 + this.beat * .4); } g.restore(); for (let i = 0; i < 22; i++) { const s1 = (i * 127.1) % 1, s2 = (i * 311.7) % 1, x = ((s1 + t * .006 * (1 + i % 3)) % 1.1) * W, y = H * ((s2 - t * .012 + 9) % 1); glow(g, x, y, 5 + i % 5 * 3, C[i % 5], .25 + .3 * sin(t * 1.3 + i)); } },
-  plateia(g, W, H, t, k0) { const r = clamp(W / 26, 20, 40), n = ceil(W / (r * 1.75)) + 1, b = this.beat, up = this.ref; g.lineCap = 'round'; for (let L = 0; L < 2; L++) for (let i = 0; i < n; i++) { const x = i * r * 1.75 + (L ? r * .9 : 0) - r * .4 + sin(t * 1.2 + i) * 3, h = ((i * 37 + L * 53) % 10) / 10, y = H - r * (L ? .35 : 1.05) * k0 + h * r * .5 - abs(sin(t * 4.7 + i * .6)) * (up ? 8 : 3) - b * 4; g.fillStyle = L ? '#0a0f2c' : '#141a44'; g.strokeStyle = g.fillStyle; circ(g, x, y, r * .52); g.fill(); ell(g, x, y + r * 1.2, r * .86, r * .8); g.fill(); if ((i + L) % 3 === 0 || (up && (i + L) % 3 === 1)) { g.lineWidth = r * .3; const a = sin(t * 2.4 + i) * .25, hx = x + r * (.55 + a), hy = y - r * 1.5; g.beginPath(); g.moveTo(x + r * .6, y + r * .8); g.lineTo(hx, hy); g.stroke(); if ((i * 7 + L) % 4 === 0) { glow(g, hx, hy - 6, r * 1.1, '#fff2cc', .8); g.fillStyle = '#fffbe8'; circ(g, hx, hy - 5, 3); g.fill(); } } } g.fillStyle = vgrad(g, H * .72, H, 'rgba(8,12,38,0)', 'rgba(8,12,38,.66)'); g.fillRect(0, H * .72, W, H * .28); },
   papel(g) { for (const c of this.conf) { g.save(); g.translate(c.x, c.y); g.rotate(c.a); g.scale(1, cos(G.t * 5 + c.p)); g.globalAlpha = .92; g.fillStyle = c.c; rr(g, -5 * c.z, -2.6 * c.z, 10 * c.z, 5.2 * c.z, 1); g.fill(); g.restore(); } g.globalAlpha = 1; }
 };
 $('#ent').oninput = e => { const v = +e.target.value; if (!SHOW.re) return; SHOW.t = v; if (SONG.el) SONG.el.currentTime = v; SHOW.last = -1; FW.length = 0; }; $('#ent').onchange = e => e.target.blur();

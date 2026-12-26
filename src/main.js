@@ -8,7 +8,7 @@ function frame(now) {
 }
 function tick(dt, raw = dt) {
   updClima(dt, G.state !== 'pause' && G.mode !== 'imp' && G.mode !== 'pet'); musicMix(dt); if (SHOW.on) SHOW.step(dt);
-  const top = topScr(); if (top === 'acct' && fr % 2 === 0) prevAcct(); if (top === 'mainset' && fr % 3 === 0) drawCards(); if (VL.dlg) { dlgTick(dt); talkTick(dt); }
+  const top = topScr(); if (top === 'acct' && fr % 2 === 0) prevAcct(); if (top === 'mainset' && fr % 3 === 0) drawCards(); if (top === 'coach' && fr % 3 === 0) coachTick(); TUTO.step(dt); if (VL.dlg) { dlgTick(dt); talkTick(dt); }
   if (G.state === 'pause') return;
   if (G.mixT < 1) { G.mixT = min(1, G.mixT + dt / (G.fin ? 4.5 : 3.4)); if (G.mixT >= 1 && G.from !== G.scene) { if (!G.fin) dropScene(G.from); G.from = G.scene; } }
   const M = MINI[G.mode]; if (G.state === 'mini' && M) { if (G.mode === 'pet' || !stack.length || top === 'meetg' || top === 'result') { M.update(dt); } if (G.state !== 'mini') return; const g = ctx; g.setTransform(V.k, 0, 0, V.k, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; M.draw(g); if (G.mode === 'pet') { hud(); if (fr % 4 === 0) drawPortrait(faceC, 'eu', myLook(), 128, idleFace(G.t, ''), G.t); } quality(raw); return; }

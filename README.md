@@ -74,6 +74,9 @@ git push
 - **Ranking Global:** soma dos recordes de cada jogo, dividida por 10.
 - **Dupla:** cada `@` recebe metade dos pontos, arredondada para baixo.
 - **Painel ADM:** muda relógio e clima só no aparelho do ADM. Durante o teste, pontos e trajes não são gravados.
+- **Missões do dia:** três por dia, iguais para todos, com presente diário. Mudam à meia-noite de Brasília.
+- **Pets:** a comida é comprada com moedas no Mercadinho. Preços e efeitos ficam em `COMIDAS` e `PETITENS`, em `src/games/pet.js`.
+- **Explosão da Virada:** enche com inimigos, moedas e combos. No PC é a tecla R.
 - **Clima:** Tarde Dourada, Noite Estrelada e Chuva se alternam pelo relógio, iguais para todos. Perto da virada é sempre noite aberta.
 
 ## Segurança
