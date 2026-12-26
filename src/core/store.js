@@ -17,7 +17,7 @@ const freshSave = () => ({
   cons: { shield: 0, coffee: 0, battery: 0, ticket: 0 }, sel: 'shield',
   petItems: { racao: 0, sabonete: 0, bolinha: 0, caminha: 0, lacinho: 0, coleira: 0 },
   dia: { k: '', p: {}, c: [], s: 0, g: 0 }, vistos: {}, petUso: { roupa: '', truque: 0 }, peixes: {},
-  amigo: { n: '', g: '' }, vt: 0, vit: {}, carro: { m: 0, p: 0, t: 0 },
+  amigo: { n: '', g: '' }, pipas: { sel: 'losango', linha: 'comum', tem: {} }, pesca: { v: 0, l: 0, i: 0 }, vt: 0, vit: {}, carro: { m: 0, p: 0, t: 0 },
   secrets: [], aurora: 0, showYear: 0, pets: {}, pet: '', best: {}, pending: {}
 });
 const freshSet = () => ({ mute: 0, ctl: 'auto', tap: 1 });

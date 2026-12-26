@@ -83,6 +83,7 @@ git push
 - **Corredeira, Baile e Pescaria:** ficam em `src/games/`. Para valerem no ranking online, rode `20261226120000_jogos_novos.sql` no Supabase.
 - **Fut, Ascensão, Morro, Pipas e Sinuca:** jogos originais do Avalorie. Para valerem no ranking online, rode `20261227000000_portal_expansao.sql`.
 - **Duelo na sala:** Fut e Pipas desafiam alguém que está na mesma vila (`src/games/versus.js`). O convite por `@` é só do Jogo Principal.
+- **Loja de pipas:** preços e força de cada pipa e linha ficam em `PIPAS` e `LINHAS`, em `src/games/pipas.js`. A batida é gerada em `src/core/audio.js` (`batePipa`).
 - **Equipe Técnica:** o uniforme só é aceito pelo servidor na conta ADM.
 - **Conversa escrita:** em `src/vila/conversa.js`. O jogo reconhece o assunto e monta a resposta no próprio aparelho, sem IA externa e sem enviar o texto. Para ensinar um assunto novo, acrescente uma linha em `TEMAS`.
 - **Despedida (03/01, 17h):** o áudio é enviado pelo Painel ADM e fica no cofre até 16h45. A data está em `src/config.js` (`DESPEDIDA`). Com `DESPEDIDA_FECHA: false`, dá para voltar à vila depois.
