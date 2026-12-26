@@ -7,7 +7,7 @@ const START_COINS = 150;
 const HANDLE = /^[a-z0-9][a-z0-9._]{1,16}[a-z0-9]$/;
 const cleanHandle = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^@+/, '').replace(/\s+/g, '_').replace(/[^a-z0-9._]/g, '').slice(0, 18);
 const SECRETS = ['boina', 'oculosd', 'cachecol', 'rua', 'moedas', 'emblema', 'reliquia', 'ovo'];
-const MODES = { principal: 'Jogo Principal', especial: 'Especial de Final de Ano', dia_01_01: 'Voo do Primeiro Sol', corrida: 'Corrida de Avalorie', pet: 'Cantinho Pet', impostor: 'Quem é o Impostor?' };
+const MODES = { principal: 'Jogo Principal', especial: 'Especial de Final de Ano', dia_01_01: 'Voo do Primeiro Sol', corrida: 'Corrida de Avalorie', pet: 'Cantinho Pet', impostor: 'Quem é o Impostor?', corredeira: 'Corredeira de Avalorie', baile: 'Baile das Lanternas', pesca: 'Pescaria do Lago' };
 
 const freshSave = () => ({
   user: '', accent: '#38bdf8', char: null, look: 'proprio',
@@ -16,7 +16,7 @@ const freshSave = () => ({
   fx: { trail: 0, rainbow: 0, neon: 0 }, fxOn: { trail: 0, rainbow: 0, neon: 0 },
   cons: { shield: 0, coffee: 0, battery: 0, ticket: 0 }, sel: 'shield',
   petItems: { racao: 0, sabonete: 0, bolinha: 0, caminha: 0, lacinho: 0, coleira: 0 },
-  dia: { k: '', p: {}, c: [], s: 0, g: 0 }, vistos: {}, petUso: { roupa: '', truque: 0 },
+  dia: { k: '', p: {}, c: [], s: 0, g: 0 }, vistos: {}, petUso: { roupa: '', truque: 0 }, peixes: {},
   secrets: [], aurora: 0, showYear: 0, pets: {}, pet: '', best: {}, pending: {}
 });
 const freshSet = () => ({ mute: 0, ctl: 'auto', tap: 1 });

@@ -211,3 +211,7 @@ details{text-align:left;border:1px solid rgba(255,248,231,.2);border-radius:18px
 .scr #toast{top:auto!important;bottom:calc(14px + var(--sb))!important}
 .portrait .hv{gap:5px}.portrait .hv .pill{padding:7px 8px;font-size:12.5px}
 .portrait.m-pet:not(.scr) #toast{top:calc(286px + var(--st))}.portrait.m-pet #banner{top:35%}
+/* ===== Corredeira, Baile, Pescaria e mapa aberto ===== */
+.g-aqua #touch,.g-baile #touch,.g-pesca #touch{display:none!important}
+#aquac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.acard{border-radius:20px;border:2.5px solid rgba(143,190,255,.25);background:rgba(56,100,200,.28);padding:8px 4px 11px}.acard.sel{border-color:var(--gold);background:rgba(246,196,83,.2)}.acard canvas{width:100%;max-height:38vh;object-fit:contain;display:block}.acard b{font:800 16px/1.2 var(--serif)}
+#albl{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px}.alb{border-radius:18px;background:rgba(56,100,200,.28);text-align:center;padding:4px 6px 10px}.alb canvas{width:100%;display:block}.alb b{display:block;font-size:14.5px;line-height:1.2}.alb small{color:#cbd6ff;font-size:13px}.alb.nao{opacity:.7}

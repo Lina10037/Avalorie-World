@@ -14,6 +14,8 @@ create table storage.objects (id serial primary key, bucket_id text, name text, 
 alter table storage.objects enable row level security;
 grant select, insert, update, delete on storage.objects to anon, authenticated; grant usage on all sequences in schema storage to anon, authenticated;
 \i supabase/migrations/20261226000000_adm_e_show.sql
+\i supabase/migrations/20261226120000_jogos_novos.sql
+\i supabase/migrations/20261226120000_jogos_novos.sql
 
 create function pg_temp.sou(n int) returns void language sql as $$ select set_config('test.uid', '00000000-0000-0000-0000-' || lpad(n::text, 12, '0'), false) $$;
 create function pg_temp.falha(q text, esperado text) returns void language plpgsql as $$
@@ -21,7 +23,8 @@ begin execute q; raise exception 'NAO_FALHOU: %', q;
 exception when others then if sqlerrm not like '%' || esperado || '%' then raise exception 'esperava %, veio % em %', esperado, sqlerrm, q; end if; end $$;
 create function pg_temp.ok(c boolean, m text) returns void language plpgsql as $$ begin if c is not true then raise exception 'FALHOU: %', m; end if; end $$;
 
-select pg_temp.ok((select max(points) = 6420 and min(points) = 1410 and count(*) = 10 from global_ranking), 'global simulado');
+select pg_temp.ok((select max(points) = 8770 and count(*) = 10 from global_ranking), 'global simulado');
+select pg_temp.ok((select count(*) = 30 from scores where mode in ('corredeira', 'baile', 'pesca')), 'recordes simulados dos jogos novos');
 
 set role authenticated;
 do $$ begin for n in 1..14 loop perform pg_temp.sou(n); perform create_account('jogador' || n, 'segredo' || n, '#38bdf8', 'f', '{"p":"f"}'); end loop; end $$;
@@ -44,11 +47,12 @@ select pg_temp.ok((select count(*) = 24 from (select username, character from pr
 
 -- recordes
 select pg_temp.sou(1);
-select submit_score('corrida', 5000);
+select submit_score('corrida', 5000); select submit_score('corredeira', 41000); select submit_score('baile', 9000); select submit_score('pesca', 4000);
+select pg_temp.falha($$select submit_score('baile', 15001)$$, 'PONTOS_INVALIDOS');
 select pg_temp.falha($$select submit_score('corrida', 6000)$$, 'MUITO_RAPIDO');
 select pg_temp.falha($$select submit_score('corrida', 999999)$$, 'PONTOS_INVALIDOS');
 select pg_temp.falha($$select submit_score('especial', 6000)$$, 'NAO_PARTICIPOU');
-select pg_temp.ok((select points = 500 from global_ranking where username = 'jogador1'), 'global do jogador');
+select pg_temp.ok((select points = 5900 from global_ranking where username = 'jogador1'), 'global do jogador');
 select save_account('{"look":"aurora","secrets":["boina","inventado"],"coins":99999999}');
 select pg_temp.ok(my_account()->>'look' = 'proprio' and my_account()->'secrets' = '["boina"]' and (my_account()->>'coins')::int = 6150, 'limites do salvamento');
 

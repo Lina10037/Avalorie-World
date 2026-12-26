@@ -77,6 +77,9 @@ git push
 - **Missões do dia:** três por dia, iguais para todos, com presente diário. Mudam à meia-noite de Brasília.
 - **Pets:** a comida é comprada com moedas no Mercadinho. Preços e efeitos ficam em `COMIDAS` e `PETITENS`, em `src/games/pet.js`.
 - **Explosão da Virada:** enche com inimigos, moedas e combos. No PC é a tecla R.
+- **Corredeira, Baile e Pescaria:** ficam em `src/games/`. Para valerem no ranking online, rode `20261226120000_jogos_novos.sql` no Supabase.
+- **Mapa aberto:** castelo, barco, outra margem e água em `src/vila/mapa.js`.
+- **Visitantes fictícios:** um ou dois por vez, com agenda pelo relógio, em `src/vila/visitantes.js`. Ninguém aparece em duas salas.
 - **Clima:** Tarde Dourada, Noite Estrelada e Chuva se alternam pelo relógio, iguais para todos. Perto da virada é sempre noite aberta.
 
 ## Segurança

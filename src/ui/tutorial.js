@@ -7,9 +7,10 @@ const PASSOS = () => [
   ['L', isTouch ? 'Primeiro, vamos andar. Arraste o direcional da esquerda, ou toque no chão para onde quer ir.' : 'Primeiro, vamos andar. Use W A S D, as setas, ou clique no chão para onde quer ir.', 'andar'],
   ['G', isTouch ? 'Isso! Agora pula comigo: toque na seta para cima, ali na direita.' : 'Isso! Agora pula comigo: aperte Espaço.', 'pular'],
   ['L', 'Boa! Agora vem até a estátua, no meio da praça. É só seguir a seta!', 'estatua'],
-  ['G', 'O arco azul brilhando é o Portal de Jogos. É por ele que você entra nos seis jogos. Tem aventura, corrida, balão, pets e até um impostor no meio da festa.'],
+  ['G', 'O arco azul brilhando é o Portal de Jogos. É por ele que você entra em todos os jogos. Tem aventura, corredeira, baile, pescaria, corrida, pets e até um impostor.'],
   ['L', 'Jogando você ganha moedas. Nas barracas dá para comprar trajes, melhorias e comida para o seu pet.'],
   ['G', 'No botão Missões, lá em cima, tem um presente todo dia e três desafios novos. Não esquece de pegar!'],
+  ['L', 'E dá para explorar! Suba a estrada até o castelo, pegue o barco no píer e procure dez lanternas perdidas por dia.'],
   ['L', 'E esta estátua somos nós! A placa dela abre o nosso canal no YouTube. Passa lá!'],
   ['G', 'Na noite de 31 de dezembro, à meia-noite, eu canto no Palco da Virada. Quero ver você na primeira fila!'],
   ['L', 'Fechou! Toma 100 moedas para começar bem. A vila é toda sua!', 'fim']
@@ -39,6 +40,9 @@ const COACH = {
   corrida: ['L', 'Eu narro, você acelera!', 'Corrida de Avalorie', () => [isTouch ? 'Direcional para virar. Segure a seta para o turbo.' : 'A e D para virar. Segure Espaço para o turbo.', 'São sete rivais. Quanto melhor a sua posição, mais moedas.', 'Moedas enchem o turbo. As setas amarelas dão um empurrão.', 'Passe na rampa para voar por cima de tudo e ganhar bônus.']],
   dia_01_01: ['G', 'Vamos ver o primeiro sol do ano?', 'Voo do Primeiro Sol', () => [isTouch ? 'Use o direcional para levar o balão.' : 'Use as setas para levar o balão.', 'Pegue os desejos em sequência: cada um vale mais que o anterior.', 'A estrela dourada puxa os desejos e protege você por alguns segundos.', 'Fuja das nuvens de cara feia!']],
   pet: ['G', 'Eu te ajudo a cuidar do seu bichinho.', 'Cantinho Pet', () => ['A comida é comprada no Mercadinho com as suas moedas. Tem 14 tipos!', 'Cada pet tem uma comida preferida, que rende muito mais carinho.', 'Com carinho ele sobe de nível, aprende truques e dá prêmios.', 'Sem moedas? Jogue a Chuva de Petiscos.']],
+  corredeira: ['L', 'Uma onda escapou da cachoeira. Corre comigo!', 'Corredeira de Avalorie', () => [isTouch ? 'Deslize para os lados para trocar de passarela, para cima para pular e para baixo para deslizar.' : 'A e D trocam de passarela, Espaço pula, S desliza.', 'Suba nos coretos pela rampa: em cima deles tem moedas.', 'Um tropeço chama a onda para perto. Dois seguidos e ela pega você.', 'Junte as letras de AVALORIE para multiplicar os pontos.']],
+  baile: ['G', 'Dança comigo no ritmo da nossa música!', 'Baile das Lanternas', () => [isTouch ? 'São quatro colunas. Toque na coluna quando a lanterna chegar ao círculo.' : 'São quatro colunas: A, S, K e L, ou as setas.', 'Quanto mais no tempo, mais pontos.', 'Acertos seguidos acendem o castelo. Se a luz acabar, o baile para.']],
+  pesca: ['G', 'Eu conheço esse lago desde pequena. Vem!', 'Pescaria do Lago', () => ['Lance quando a barra estiver cheia: longe ficam os peixes raros.', 'Espere a boia afundar e toque na hora.', 'Segure e solte para manter a faixa em cima do peixe até puxar.', 'São onze tipos para o álbum. O Aurora do Lago quase ninguém viu!']],
   impostor: ['L', 'Alguém aqui está atrapalhando a minha gravação...', 'Quem é o Impostor?', () => ['Faça as tarefas marcadas no estúdio.', 'Se vir algo estranho, chame a reunião da claquete e vote.', 'Se o impostor for você, disfarce bem!']]
 };
 function coach(m, segue) { // mostra só na primeira vez
