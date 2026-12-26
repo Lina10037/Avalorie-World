@@ -16,6 +16,8 @@ grant select, insert, update, delete on storage.objects to anon, authenticated; 
 \i supabase/migrations/20261226000000_adm_e_show.sql
 \i supabase/migrations/20261226120000_jogos_novos.sql
 \i supabase/migrations/20261226120000_jogos_novos.sql
+\i supabase/migrations/20261226200000_despedida.sql
+\i supabase/migrations/20261226200000_despedida.sql
 
 create function pg_temp.sou(n int) returns void language sql as $$ select set_config('test.uid', '00000000-0000-0000-0000-' || lpad(n::text, 12, '0'), false) $$;
 create function pg_temp.falha(q text, esperado text) returns void language plpgsql as $$
@@ -88,11 +90,13 @@ select pg_temp.falha($$insert into storage.objects (bucket_id, name) values ('sh
 reset role; select pg_temp.falha($$select private.tornar_adm('ninguem_aqui')$$, 'Não achei'); select pg_temp.falha($$select private.tornar_adm('rafa_mendes')$$, 'Não achei');
 select private.tornar_adm('jogador5'); select private.tornar_adm('@Jogador1'); set role authenticated;
 select pg_temp.sou(1); select pg_temp.ok((my_account()->>'is_admin')::boolean, 'dono é ADM');
-insert into storage.objects (bucket_id, name) values ('show', 'Janelas_da_Paz.mp3');
-select pg_temp.ok((select count(*) = 1 from storage.objects), 'ADM ouve');
+insert into storage.objects (bucket_id, name) values ('show', 'Janelas_da_Paz.mp3'), ('show', 'Despedida.mp3'), ('show', 'Despedida.json');
+select pg_temp.ok((select count(*) = 3 from storage.objects), 'ADM ouve');
 select pg_temp.falha($$insert into storage.objects (bucket_id, name) values ('show', 'outro.mp3')$$, 'row-level security');
 select pg_temp.sou(5); select pg_temp.ok(not (my_account()->>'is_admin')::boolean, 'só existe um ADM');
-select pg_temp.ok((select count(*) from storage.objects) = case when private.show_aberto() then 1 else 0 end, 'jogador só ouve na hora');
+select pg_temp.ok((select count(*) from storage.objects) = case when private.show_aberto() then 1 else 0 end + case when private.despedida_aberta() then 2 else 0 end, 'jogador só ouve na hora');
+select pg_temp.falha($$insert into storage.objects (bucket_id, name) values ('show', 'Despedida.wav')$$, 'row-level security');
+select pg_temp.ok(private.despedida_aberta('2027-01-03 16:45:00-03') and not private.despedida_aberta('2027-01-03 16:44:00-03') and not private.despedida_aberta('2027-01-01 00:01:00-03'), 'horário da despedida');
 select save_account('{"is_admin": true, "progress": {"is_admin": true}}'); select pg_temp.ok(not (my_account()->>'is_admin')::boolean, 'não dá para se promover');
 select pg_temp.ok(private.show_aberto('2026-12-31 23:50:00-03') and private.show_aberto('2027-01-01 00:03:00-03') and not private.show_aberto('2026-12-31 23:49:00-03') and not private.show_aberto('2027-01-02 00:00:00-03') and not private.show_aberto('2026-12-26 12:00:00-03'), 'horário do cofre');
 reset role; set role anon;

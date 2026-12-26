@@ -19,6 +19,7 @@ Canvas 2D ilustrado, JavaScript puro e Web Audio. Não precisa instalar nada par
    2. `20261225000100_jogadores_simulados.sql`
    3. `20261226000000_adm_e_show.sql`
    4. `20261226120000_jogos_novos.sql`
+   5. `20261226200000_despedida.sql`
 4. No GitHub, em **Settings > Secrets and variables > Actions > Variables**, crie `SUPABASE_URL` e `SUPABASE_ANON_KEY` (a chave **publishable** ou **anon**).
 5. Rode o workflow de novo.
 
@@ -79,6 +80,7 @@ git push
 - **Pets:** a comida é comprada com moedas no Mercadinho. Preços e efeitos ficam em `COMIDAS` e `PETITENS`, em `src/games/pet.js`.
 - **Explosão da Virada:** enche com inimigos, moedas e combos. No PC é a tecla R.
 - **Corredeira, Baile e Pescaria:** ficam em `src/games/`. Para valerem no ranking online, rode `20261226120000_jogos_novos.sql` no Supabase.
+- **Despedida (03/01, 17h):** o áudio é enviado pelo Painel ADM e fica no cofre até 16h45. A data está em `src/config.js` (`DESPEDIDA`). Com `DESPEDIDA_FECHA: false`, dá para voltar à vila depois.
 - **Mapa aberto:** castelo, barco, outra margem e água em `src/vila/mapa.js`.
 - **Visitantes fictícios:** um ou dois por vez, com agenda pelo relógio, em `src/vila/visitantes.js`. Ninguém aparece em duas salas.
 - **Clima:** Tarde Dourada, Noite Estrelada e Chuva se alternam pelo relógio, iguais para todos. Perto da virada é sempre noite aberta.

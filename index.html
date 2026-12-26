@@ -100,6 +100,7 @@
   <div class="set duas"><div><label for="simt">Data e hora da vila</label><select id="simt"></select></div><div><label for="clima">Clima</label><select id="clima"></select></div></div>
   <div class="simb"><button class="btn soft" data-act="simp2">Simular convite P2 (@)</button><button class="btn soft" data-act="simfull">Simular sala cheia</button><button class="btn soft" data-act="simnpc">Simular NPC ocupado</button><button class="btn soft" data-act="preview">Prévia da ponte</button></div>
   <div class="set"><label for="cofre" class="so-net">Enviar a música do show para o cofre (MP3)</label><input type="file" id="cofre" class="so-net" accept="audio/mpeg,.mp3"><label for="mp3">Testar com um MP3 só neste aparelho</label><input type="file" id="mp3" accept="audio/mpeg,.mp3"></div>
+  <div class="set dbox"><h3>Despedida: 03/01, às 17h</h3><p class="hint">Grave as duas vozes em um arquivo só. O jogo descobre quem fala pelo tom da voz e mexe a boca junto.</p><label for="desp">Áudio da despedida (MP3 ou gravação do celular)</label><input type="file" id="desp" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus"><p id="dst" role="status"></p><div id="dfalas"></div><button class="btn main" id="dsalva" style="display:none">Salvar áudio e falas</button><div class="simb"><button class="btn soft" data-act="dens">Ensaiar a despedida</button><button class="btn soft" data-act="dcard">Ver a mensagem final</button></div></div>
   <p class="hint">Enquanto o relógio estiver simulado, pontos e trajes não são gravados.</p></div></section>
 
 <section id="over" class="screen"><div class="panel glass"><h2 id="ovt">Quase lá!</h2><p id="ovp"></p><div class="big" id="ovs">0</div><button class="btn main" data-act="again">Tentar de novo</button><button class="btn soft" data-act="cont" id="contb">Continuar</button><div class="row"><button class="btn soft" style="flex:1" data-act="shop" id="ovshop">Loja</button><button class="btn soft" style="flex:1" data-act="vila">Voltar à vila</button></div></div></section>
@@ -108,6 +109,9 @@
 <div id="dlg" role="dialog" aria-live="polite"><div class="glass"><canvas id="dface" width="160" height="160"></canvas><div><b id="dname"></b><p id="dtxt"></p><div id="dopt"></div></div></div></div>
 <div id="inv" role="alertdialog"><div class="glass"><canvas width="140" height="140"></canvas><div><b id="invt"></b><p id="invp"></p><div class="row"><button class="btn main" id="invy">Aceitar</button><button class="btn soft" id="invn">Agora não</button></div></div></div></div>
 <div id="tuto" role="dialog" aria-live="polite"><div class="glass"><canvas id="tuf" width="200" height="200"></canvas><div><b id="tun"></b><p id="tut"></p><div class="row"><button class="btn main" id="tuok">Continuar</button><button class="tiny" id="tuskip">Pular tutorial</button></div></div></div></div>
+<div id="despui"><p id="dcap" aria-live="polite"></p><button class="ico glass" id="dmute" data-act="mute" aria-label="Desligar som"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/></svg></button><button class="btn soft" id="dsair" data-act="dsai">Fechar ensaio</button>
+  <div id="dtoca"><button class="btn main" data-act="dabre">Ver a despedida</button></div>
+  <div id="dfim"><button class="btn main" data-act="dguarda">Guardar lembrança</button><button class="btn soft" data-act="dnovo">Ver de novo</button><a class="canal" href="https://youtube.com/@avalorie?si=a_TNqoLAGe2pUHro" target="_blank" rel="noopener">Canal Avalorie</a><button class="btn soft" id="dvila" data-act="dsai">Voltar à vila</button></div></div>
 <div id="toast" class="glass" role="status"></div>
 <div id="load"><canvas class="lg" width="256" height="256"></canvas>Acendendo as luzes da vila...</div>
 
@@ -141,9 +145,12 @@
 <script src="src/games/impostor.js"></script>
 <script src="src/vila/vila.js"></script>
 <script src="src/vila/mapa.js"></script>
+<script src="src/vila/agua.js"></script>
 <script src="src/vila/visitantes.js"></script>
 <script src="src/vila/show.js"></script>
 <script src="src/vila/palco.js"></script>
+<script src="src/vila/voz.js"></script>
+<script src="src/vila/despedida.js"></script>
 <script src="src/ui/shop.js"></script>
 <script src="src/ui/missoes.js"></script>
 <script src="src/ui/tutorial.js"></script>

@@ -22,7 +22,7 @@ const BON = { // medidas em pixels dos recortes
   L: { img: 'luiz', w: 284, h: 630, mouth: [111, 131, 17, 156], teeth: 0, eyes: [80, 91, 121, 89], er: [11, 9], neck: [112, 172], waist: 400, topo: 60, seda: 0 }
 };
 const MG = 44; // margem do quadro, para o vestido e o cabelo poderem se mexer
-const FS = `precision highp float;uniform sampler2D T;uniform vec2 S,er,neck;uniform vec4 mo,ey;uniform float t,sway,head,open,blink,bun,sk,br,waist,topo,teeth;varying vec2 v;
+const FS = `precision highp float;uniform sampler2D T;uniform vec2 S,er,neck;uniform vec4 mo,ey;uniform float larg,t,sway,head,open,blink,bun,sk,br,waist,topo,teeth;varying vec2 v;
 vec4 tx(vec2 p){if(p.x<0.||p.y<0.||p.x>S.x||p.y>S.y)return vec4(0.);return texture2D(T,p/S);}
 void main(){vec2 p=v*(S+${MG * 2}.)-${MG}.;float u=1.-p.y/S.y;p.x-=sway*u*(.35+u);p.y+=br*smoothstep(waist+70.,waist-90.,p.y);
 p.x-=(p.x-S.x*.5)*br*.004*smoothstep(waist,waist-80.,p.y)*smoothstep(neck.y,neck.y+50.,p.y);
@@ -30,7 +30,7 @@ float w=smoothstep(neck.y+16.,neck.y-24.,p.y),a=head*w,c=cos(a),s=sin(a);vec2 q=
 p.x-=bun*smoothstep(topo,0.,p.y);
 float k=smoothstep(waist,S.y+60.,p.y);p.x+=k*(sin(p.y*.021-t*2.3)*sk+sin(p.y*.047-t*3.4+p.x*.02)*sk*.4);
 if(sk>1.&&p.x<112.)p.x+=smoothstep(330.,520.,p.y)*smoothstep(112.,60.,p.x)*sin(p.y*.03-t*3.1)*sk*.9;
-float d=p.x-mo.x,h=mo.z,l=mo.y-5.*(d*d)/(h*h)*1.15,ch=mo.w;vec4 o=vec4(-1.);
+float d=p.x-mo.x,h=mo.z*larg,l=mo.y-5.*(d*d)/(h*h)*1.15,ch=mo.w;vec4 o=vec4(-1.);
 if(open>.3&&abs(d)<h*2.2&&p.y>l&&p.y<ch+44.){float g=open*sqrt(max(0.,1.-(d*d)/(h*h))),dr=open*smoothstep(h*2.2,h*.4,abs(d));
 if(p.y<l+g){float z=(p.y-l)/max(g,.01);vec3 m=mix(vec3(.24,.05,.07),vec3(.70,.26,.27),smoothstep(.62,1.,z)*smoothstep(h,h*.3,abs(d)));if(teeth<.5)m=mix(vec3(.95,.92,.88),m,smoothstep(.16,.3,z*open*.12+z*.3));o=vec4(m,1.);}
 else if(p.y<ch+dr)p.y=l+(p.y-l-g)*(ch-l)/(ch+dr-l-g);else p.y=ch+(p.y-ch-dr)*44./(44.-dr);}
@@ -42,7 +42,7 @@ function pupInit() {
   if (PUP.gl || PUP.bad) return; try {
     const c = PUP.c = document.createElement('canvas'), g = c.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false, preserveDrawingBuffer: true }); if (!g) throw 0; const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(o)); return o; }, pr = g.createProgram();
     g.attachShader(pr, sh(g.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x,1.-a.y);gl_Position=vec4(a*2.-1.,0.,1.);}')); g.attachShader(pr, sh(g.FRAGMENT_SHADER, FS)); g.linkProgram(pr); if (!g.getProgramParameter(pr, g.LINK_STATUS)) throw 0; g.useProgram(pr); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.bindAttribLocation(pr, 0, 'a'); const at = g.getAttribLocation(pr, 'a'); g.enableVertexAttribArray(at); g.vertexAttribPointer(at, 2, g.FLOAT, false, 0, 0);
-    for (const n of ['S', 'er', 'neck', 'mo', 'ey', 't', 'sway', 'head', 'open', 'blink', 'bun', 'sk', 'br', 'waist', 'topo', 'teeth']) PUP.u[n] = g.getUniformLocation(pr, n);
+    for (const n of ['larg', 'S', 'er', 'neck', 'mo', 'ey', 't', 'sway', 'head', 'open', 'blink', 'bun', 'sk', 'br', 'waist', 'topo', 'teeth']) PUP.u[n] = g.getUniformLocation(pr, n);
     g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); for (const k in BON) { const T = PUP.tex[k] = g.createTexture(); g.bindTexture(g.TEXTURE_2D, T); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, IMG[BON[k].img]); for (const [a, b] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, a, b); }
     c.addEventListener('webglcontextlost', () => { PUP.gl = 0; PUP.bad = 1; }); PUP.gl = g;
   } catch (e) { PUP.bad = 1; PUP.gl = 0; }
@@ -51,7 +51,7 @@ function pupInit() {
 function boneco(g, who, x, y, k, m) {
   const B = BON[who], I = IMG[B.img]; if (!I || !I.ok) return; pupInit(); const G1 = PUP.gl; if (!G1) { g.save(); g.translate(x + B.w * k / 2, y + B.h * k); g.rotate(m.sway * .001); g.drawImage(I, -B.w * k / 2, -B.h * k, B.w * k, B.h * k); g.restore(); return; }
   const q = clamp(k * V.k0, 1, 2.6), W = round((B.w + MG * 2) * q), H = round((B.h + MG * 2) * q); if (PUP.c.width !== W || PUP.c.height !== H) { PUP.c.width = W; PUP.c.height = H; } G1.viewport(0, 0, W, H); G1.bindTexture(G1.TEXTURE_2D, PUP.tex[who]); const u = PUP.u, f = (n, v) => G1.uniform1f(u[n], v);
-  G1.uniform2f(u.S, B.w, B.h); G1.uniform2f(u.er, ...B.er); G1.uniform2f(u.neck, ...B.neck); G1.uniform4f(u.mo, ...B.mouth); G1.uniform4f(u.ey, ...B.eyes); f('t', m.t); f('sway', m.sway); f('head', m.head); f('open', m.open); f('blink', m.blink); f('bun', m.bun); f('sk', B.seda ? m.sk : .4); f('br', m.br); f('waist', B.waist); f('topo', B.topo); f('teeth', B.teeth); G1.drawArrays(G1.TRIANGLE_STRIP, 0, 4);
+  G1.uniform2f(u.S, B.w, B.h); G1.uniform2f(u.er, ...B.er); G1.uniform2f(u.neck, ...B.neck); G1.uniform4f(u.mo, ...B.mouth); G1.uniform4f(u.ey, ...B.eyes); f('t', m.t); f('sway', m.sway); f('head', m.head); f('open', m.open); f('larg', m.larg || 1); f('blink', m.blink); f('bun', m.bun); f('sk', B.seda ? m.sk : .4); f('br', m.br); f('waist', B.waist); f('topo', B.topo); f('teeth', B.teeth); G1.drawArrays(G1.TRIANGLE_STRIP, 0, 4);
   g.drawImage(PUP.c, x - MG * k, y - MG * k, (B.w + MG * 2) * k, (B.h + MG * 2) * k);
 }
 

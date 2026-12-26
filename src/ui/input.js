@@ -8,6 +8,7 @@ function releaseAll() { held.clear(); for (const k in tch) tch[k] = 0; IN.ax = I
 const active = () => (G.state === 'play' || G.state === 'mini') && !stack.length;
 addEventListener('keydown', e => {
   if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.code !== 'Escape') return;
+  if (DESP.on) { if (e.code === 'Escape' && DESP.re) ACT.dsai(); if (e.code === 'KeyM' && !e.repeat) ACT.mute(); return; }
   if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); if (SHOW.on) SHOW.close(); else if (TK) closeTask(); else if (VL.dlg) closeDlg(); else if (active()) pause(); else if (stack.length && !['acct', 'over', 'result', 'meetg'].includes(topScr())) closeScr(); else if (topScr() === 'acct' && AC.edit) closeScr(); return; }
   if (e.code === 'KeyM' && !e.repeat) ACT.mute(); if (!active() || TK) return; const k = KEY[e.code]; if (!k) return; if (VL.dlg) { if (k === 'use' && !e.repeat) { e.preventDefault(); closeDlg(); } return; } e.preventDefault(); if (e.repeat || held.has(e.code)) return; held.add(e.code); sync(); audioInit();
   if (k === 'jump' && (G.mode !== 'vila' || e.code === 'Space')) press.jump(); if (k === 'atk') { press.attack(); if (G.state === 'mini') P.atkBuf = .15; } if (k === 'item') press.item(); if (k === 'esp') explosao(); if (k === 'swap' && G.mode === 'principal') swapItem(); if (k === 'use') { if (G.mode === 'vila') interact(); else if (G.mode === 'imp') IMP.act(); else if (G.mode === 'principal' || G.mode === 'especial') { P.cheerT = 1; } }
@@ -27,6 +28,6 @@ function hold(el, k, fn) { const pid = new Set(); el.addEventListener('pointerdo
 hold($('#tjump'), 'jump', press.jump); hold($('#tatk'), 'atk', () => { press.attack(); if (G.state === 'mini') P.atkBuf = .15; }); hold($('#tesp'), '', explosao); hold($('#item'), '', press.item); hold($('#swap'), '', swapItem);
 /* Tocar ou clicar no chão da vila para andar */
 canvas.addEventListener('pointermove', e => { if (G.mode === 'pet' && PETG.jogo && !stack.length) PETG.tap(e.clientX); });
-canvas.addEventListener('pointerdown', e => { audioInit(); if (SHOW.on || !active() || VL.dlg) return; if (G.mode === 'pet') return PETG.tap(e.clientX); if (G.mode !== 'vila' || !settings.tap) return; vilaTap(e.clientX, e.clientY); });
+canvas.addEventListener('pointerdown', e => { audioInit(); if (DESP.on || SHOW.on || !active() || VL.dlg) return; if (G.mode === 'pet') return PETG.tap(e.clientX); if (G.mode !== 'vila' || !settings.tap) return; vilaTap(e.clientX, e.clientY); });
 for (const n of ['gesturestart', 'dblclick', 'contextmenu', 'selectstart']) document.addEventListener(n, e => { if (!/INPUT|SELECT/.test(e.target.tagName)) e.preventDefault(); }, { passive: false });
 document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !(e.target.closest && e.target.closest('.screen,#petlist'))) e.preventDefault(); }, { passive: false });

@@ -91,32 +91,21 @@ function starPath(g, x, y, r, r2 = r * .45, n = 5, rot = -PI / 2) { g.beginPath(
 function sparkle(g, x, y, r, col, a = 1) { g.save(); g.globalAlpha *= a; g.fillStyle = col; g.beginPath(); for (let i = 0; i < 4; i++) { const t = i * PI / 2; g.lineTo(x + cos(t) * r, y + sin(t) * r); g.quadraticCurveTo(x, y, x + cos(t + PI / 2) * r, y + sin(t + PI / 2) * r); } g.fill(); g.restore(); }
 
 /* ---------- LOGO DO CANAL (vetorial) — centrada, raio ~1 ---------- */
-function pathA(g) { // letra A com base chanfrada e recorte triangular
-  g.beginPath(); g.moveTo(-.25, -.92); g.lineTo(.25, -.92); g.lineTo(.96, .92); g.lineTo(.42, .92);
-  g.lineTo(.30, .56); g.lineTo(-.30, .56); g.lineTo(-.42, .92); g.lineTo(-.96, .92); g.closePath();
-}
-function pathPlay(g, k = 1) { g.beginPath(); g.moveTo(-.26 * k + .06, -.24 * k + .22); g.lineTo(.5 * k + .06, .22 + .04 * k); g.lineTo(-.26 * k + .06, .36 * k + .22); g.closePath(); }
+// medidas tiradas do arquivo oficial da logo (1800 × 1800), sem nenhuma alteração de forma
+const LOGO_K = 1 / 712, LOGO_A = [[722, 261], [129, 1613], [419, 1613], [545, 1326], [598, 1326], [606, 788], [746, 867], [879, 565], [1085, 1064], [1335, 1209], [1129, 1332], [1197, 1335], [1312, 1615], [1638, 1615], [1029, 261]], LOGO_T = [[1186, 1201], [711, 942], [703, 1487]], LOGO_F = [[795, 1311], [798, 1115], [970, 1209]];
+const _lg = (g, L) => { L.forEach((q, i) => g[i ? 'lineTo' : 'moveTo']((q[0] - 883) * LOGO_K, (q[1] - 938) * LOGO_K)); g.closePath(); };
+function pathA(g) { g.beginPath(); _lg(g, LOGO_A); } // o A azul
+function pathPlay(g) { g.beginPath(); _lg(g, LOGO_T); _lg(g, LOGO_F); } // o play vermelho, vazado no meio
 function drawLogo(g, x, y, r, o = {}) {
   g.save(); g.translate(x, y); g.scale(r, r); g.lineJoin = 'round';
   if (o.gold) { // gravada em moeda
     g.fillStyle = o.dark || '#a8691a'; g.translate(.03, .05); pathA(g); g.fill(); g.translate(-.03, -.05);
     g.fillStyle = o.light || '#ffe9a8'; pathA(g); g.fill();
-    g.fillStyle = o.dark || '#a8691a'; g.lineWidth = .16; g.strokeStyle = g.fillStyle; pathPlay(g); g.stroke();
-    g.fillStyle = '#fff6d6'; pathPlay(g, .92); g.fill();
+    g.fillStyle = o.dark || '#a8691a'; pathPlay(g); g.fill('evenodd');
   } else {
-    pathA(g); g.lineWidth = .24; g.strokeStyle = PAL.cream; g.stroke();
-    const f = g.createLinearGradient(-.6, -.9, .7, .9); f.addColorStop(0, '#2b48b8'); f.addColorStop(.5, '#1b2a86'); f.addColorStop(1, '#141c5e');
-    g.fillStyle = f; g.fill();
-    // pinceladas dentro da letra
-    g.save(); pathA(g); g.clip(); g.lineCap = 'round';
-    for (let i = 0; i < 9; i++) { g.strokeStyle = i % 2 ? 'rgba(120,160,255,.16)' : 'rgba(6,10,50,.2)'; g.lineWidth = .07; g.beginPath(); g.moveTo(-.9 + i * .2, .95); g.quadraticCurveTo(-.5 + i * .13, .1, -.24 + i * .06, -.95); g.stroke(); }
-    if (o.shine !== undefined) { const p = lerp(-2, 2, o.shine), s = g.createLinearGradient(p - .35, 0, p + .35, .25); s.addColorStop(0, 'rgba(255,220,130,0)'); s.addColorStop(.5, 'rgba(255,232,170,.85)'); s.addColorStop(1, 'rgba(255,220,130,0)'); g.fillStyle = s; g.fillRect(-1, -1, 2, 2); }
-    g.restore();
-    g.beginPath(); g.moveTo(-.02, -.5); g.lineTo(.27, .2); g.lineTo(-.3, .5); g.closePath(); g.fillStyle = PAL.cream; g.fill();
-    pathPlay(g, 1.12); g.lineWidth = .17; g.strokeStyle = PAL.cream; g.stroke();
-    const p = g.createLinearGradient(-.2, -.1, .3, .6); p.addColorStop(0, '#ff7a6b'); p.addColorStop(.5, PAL.red); p.addColorStop(1, '#c0242c');
-    g.fillStyle = p; g.fill();
-    g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = .04; g.lineCap = 'round'; g.beginPath(); g.moveTo(-.16, .06); g.lineTo(.3, .2); g.stroke();
+    const br = '#ffffff'; g.strokeStyle = br; g.lineWidth = .2; pathA(g); g.stroke(); g.beginPath(); _lg(g, LOGO_T); g.stroke(); g.fillStyle = br; g.fill(); // contorno branco, para ler em qualquer fundo
+    pathA(g); g.fillStyle = '#100082'; g.fill(); pathPlay(g); g.fillStyle = '#ff0000'; g.fill('evenodd');
+    if (o.shine !== undefined) { g.save(); pathA(g); g.clip(); const p = lerp(-2, 2, o.shine), s = g.createLinearGradient(p - .35, 0, p + .35, .25); s.addColorStop(0, 'rgba(255,255,255,0)'); s.addColorStop(.5, 'rgba(255,255,255,.6)'); s.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = s; g.fillRect(-1.1, -1, 2.2, 2); g.restore(); }
   }
   g.restore();
 }

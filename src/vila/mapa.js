@@ -62,10 +62,19 @@ function correnteza(g, t, w, h) { // g já em unidades do recorte: x de 0 a 336,
   for (const [x, y] of [[27, 8], [59, 8]]) for (let i = 0; i < 4; i++) { const u = (t * .42 + i / 4) % 1; g.globalAlpha = (1 - u) * .75; g.strokeStyle = '#eef8ff'; g.lineWidth = 1.8 * (1 - u) + .4; ell(g, x, y + u * 9, 10 + u * 58, 2 + u * 13); g.stroke(); }
   // brilhos que correm na crista
   g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 26; i++) { const c = floor(t * .8 + i * .37), u = (t * .8 + i * .37) % 1, x = (i * 71 + c * 43) % w, y = 14 + (i * 29 + c * 61) % 168; glow(g, x, y, (2.5 + y * .03) * sin(u * PI), sol ? '#fff2c0' : '#cfe8ff', .8); }
+  vidaDoLago(g, t);
+}
+function vidaDoLago(g, t) { // lanterninhas e peixes, em unidades do recorte
+  g.globalCompositeOperation = 'lighter';
   // lanterninhas flutuando
   for (let i = 0; i < 7; i++) { const u = (t * .008 + i / 7) % 1, x = 40 + u * 290, y = 46 + (i * 37 % 60) + sin(t * .9 + i * 2) * 2; glow(g, x, y + 5, 17, '#ffb95a', .5); glow(g, x, y - 2, 11, '#ffe0a0', .95); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#e8884a'; g.fillRect(x - 2.4, y - 5, 4.8, 6); g.fillStyle = '#ffe9b0'; g.fillRect(x - 1.4, y - 4, 2.8, 4); g.globalCompositeOperation = 'lighter'; }
   // um peixe salta de vez em quando
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; const T = 6.4, c = floor(t / T), u = (t % T) / 1.1; if (u < 1.9) { const x = 80 + (c * 97) % 200, y = 60 + (c * 41) % 80, s = .07 + y * .0006; if (u < 1) { g.save(); g.translate(x + u * 26, y - sin(u * PI) * 24); g.rotate(-.9 + u * 1.9); g.scale(s, s); PESCA.peixe(g, ['truta', 'carpa', 'lua', 'dourado'][c % 4], t, 1); g.restore(); } for (const [d, xx] of [[u, x], [u - 1, x + 26]]) if (d > 0 && d < .9) { g.globalAlpha = 1 - d / .9; g.strokeStyle = '#eaf6ff'; g.lineWidth = 1; ell(g, xx, y, d * 20, d * 7); g.stroke(); } } g.globalAlpha = 1;
+}
+function luzesDoLago(g, t, noite) { // fogos e lampiões refletidos, por cima da água
+  if (!IMG.agua.ok) return; const X = 1008, Y = 440, w = 336, h = 190, q = 2; waG.setTransform(q, 0, 0, q, 0, 0); waG.globalCompositeOperation = 'source-over'; waG.globalAlpha = 1; waG.clearRect(0, 0, w, h); for (const f of FW) if (f.t > 0 && f.x > 860) { const a = (1 - f.t / f.life) * .34; for (let k = 0; k < 9; k++) glow(waG, f.x - X + sin(t * 3 + k * 2) * 6, 22 + k * 15, 26 - k * 1.6, f.c, a * (1 - k / 10)); }
+  for (const [lx, ly] of [[64, 74], [127, 92], [165, 34], [246, 42], [284, 42]]) for (let k = 0; k < 8; k++) { waG.save(); waG.translate(lx + sin(t * 2.6 + k * 1.9 + lx) * (1 + k * .7), ly + 8 + k * 7); waG.scale(1.5, .5); glow(waG, 0, 0, 10 - k * .8, '#ffbf62', (.12 + noite * .3) * (1 - k / 9) * (.7 + .3 * sin(t * 5 + k * 3))); waG.restore(); } vidaDoLago(waG, t);
+  waG.globalAlpha = 1; waG.globalCompositeOperation = 'destination-in'; waG.drawImage(IMG.agua, X, Y, w, h, 0, 0, w, h); g.drawImage(waC, 0, 0, w * q, h * q, X, Y, w, h);
 }
 function drawBarco(g, x, y, f, v, t, quem) { // casco recortado da própria pintura
   const s = esc(y, x) * .36, b = sin(t * 1.9 + x * .02) * 1.1 * s * 3; if (!IMG.barco || !IMG.barco.ok) return; if (v > 8) { g.save(); g.strokeStyle = 'rgba(232,246,255,.75)'; g.lineWidth = 1; for (let i = 0; i < 4; i++) { const u = (t * 1.1 + i / 4) % 1; g.globalAlpha = (1 - u) * .8; g.beginPath(); g.ellipse(x - f * u * 34, y + 3, 26 * s * 3 * (.5 + u), 6 * s * 3 * (.5 + u), 0, 0, TAU); g.stroke(); } g.restore(); }

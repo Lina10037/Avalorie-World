@@ -7,6 +7,7 @@ function frame(now) {
   requestAnimationFrame(frame); const raw = last ? (now - last) / 1000 : 1 / 60; last = now; const dt = min(raw, .05); fr++; if (bq.length && fr % 4 === 0) bq.shift()(); tick(dt, raw);
 }
 function tick(dt, raw = dt) {
+  if (DESP.on) { if (topScr() === 'acct') return; DESP.step(dt); G.dt = dt; DESP.draw(ctx); quality(raw); if (somAgua.g) somAgua(0); return; }
   updClima(dt, G.state !== 'pause' && !['imp', 'pet', 'baile', 'aqua'].includes(G.mode)); if (somAgua.g && G.mode !== 'vila') somAgua(0); musicMix(dt); if (SHOW.on) SHOW.step(dt);
   const top = topScr(); if (top === 'acct' && fr % 2 === 0) prevAcct(); if (top === 'mainset' && fr % 3 === 0) drawCards(); if (top === 'coach' && fr % 3 === 0) coachTick(); TUTO.step(dt); if (VL.dlg) { dlgTick(dt); talkTick(dt); }
   if (G.state === 'pause') return;
@@ -22,6 +23,7 @@ function tick(dt, raw = dt) {
 }
 function quality(raw) { meas += raw; if (++slowF === 100) { const a = meas / 100; meas = slowF = 0; if (a > .027 && V.q > .55) { V.q = max(.55, V.q - .18); resize(); } } }
 setInterval(() => { // coisas que mudam com o relógio
+  DESP.vigia();
   const p = phase(); if (p !== lastPhase) { if (lastPhase && G.mode !== 'vila' && save.user) toast(p === 'show' ? 'O show da virada começou na vila!' : p === 'dia1' ? 'Feliz ano novo! Confira o Portal de Jogos.' : 'O modo de 01/01 foi encerrado.', 4600); if (p === 'depois' && G.mode === 'dia1' && G.state === 'mini') { toast('O modo de 01/01 foi encerrado.'); enterVila(); } lastPhase = p; }
   if (topScr() === 'portal' && (portalN = (portalN + 1) % 15) === 0) renderPortal(); if (DUO.wait && Date.now() - DUO.at > 120e3) { DUO.wait = 0; Net.cancelInvite(); $('#duom').textContent = 'O convite venceu sem resposta.'; drawMain(); }
 }, 1000); let portalN = 0;
