@@ -31,4 +31,4 @@ canvas.addEventListener('pointermove', e => { if (G.mode === 'pet' && PETG.jogo 
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { SIN.toc = 0; SIN.larga(); });
 canvas.addEventListener('pointerdown', e => { audioInit(); if (DESP.on || SHOW.on || !active() || VL.dlg) return; if (G.mode === 'pet') return PETG.tap(e.clientX); if (G.mode === 'sinuca') { SIN.toc = 1; return SIN.aponta(e.clientX, e.clientY, 1); } if (G.mode !== 'vila' || !settings.tap) return; vilaTap(e.clientX, e.clientY); });
 for (const n of ['gesturestart', 'dblclick', 'contextmenu', 'selectstart']) document.addEventListener(n, e => { if (!/INPUT|SELECT/.test(e.target.tagName)) e.preventDefault(); }, { passive: false });
-document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !(e.target.closest && e.target.closest('.screen,#petlist'))) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !(e.target.closest && e.target.closest('.screen,#petlist,#dbox'))) e.preventDefault(); }, { passive: false });

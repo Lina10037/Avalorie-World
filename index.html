@@ -111,7 +111,7 @@
 <section id="over" class="screen"><div class="panel glass"><h2 id="ovt">Quase lá!</h2><p id="ovp"></p><div class="big" id="ovs">0</div><button class="btn main" data-act="again">Tentar de novo</button><button class="btn soft" data-act="cont" id="contb">Continuar</button><div class="row"><button class="btn soft" style="flex:1" data-act="shop" id="ovshop">Loja</button><button class="btn soft" style="flex:1" data-act="vila">Voltar à vila</button></div></div></section>
 <section id="result" class="screen"><div class="panel glass"><h2 id="rst"></h2><p id="rsp"></p><div class="big" id="rss"></div><p id="rsr"></p><div id="aur"><canvas width="300" height="330"></canvas><div><b>Traje Aurora 2027 é seu!</b><span>Exclusivo de quem chegou ao abraço. Vista em Meu personagem ou na aba Trajes.</span></div></div><div id="oficina" style="display:none"></div><button class="btn main" data-act="replay" id="rsb">Jogar de novo</button><button class="btn soft" data-act="rank">Ver rankings</button><button class="btn soft" data-act="vila">Voltar à vila</button></div></section>
 
-<div id="dlg" role="dialog" aria-live="polite"><div class="glass"><canvas id="dface" width="160" height="160"></canvas><div><b id="dname"></b><p id="dtxt"></p><div id="dopt"></div></div></div></div>
+<div id="dlg" role="dialog" aria-live="polite"><div class="glass"><div class="dcab"><canvas id="dface" width="160" height="160"></canvas><b id="dname"></b><button id="dx" class="ico glass" type="button" aria-label="Sair da conversa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="dbox"><small id="deu"></small><p id="dtxt"></p><div id="dopt"></div></div><form id="dfala" autocomplete="off"><input id="dmsg" type="text" maxlength="160" enterkeyhint="send" autocapitalize="sentences" placeholder="Escreva o que quiser..." aria-label="Escreva sua mensagem"><button id="denv" class="btn main" type="submit">Enviar</button></form></div></div>
 <div id="duelo" role="alertdialog"><div class="glass"><canvas width="140" height="140"></canvas><div><b id="dst2"></b><p id="dsp2"></p><div class="row"><button class="btn main" id="dueloy">Aceitar</button><button class="btn soft" id="duelon">Agora não</button></div></div></div></div>
 <div id="inv" role="alertdialog"><div class="glass"><canvas width="140" height="140"></canvas><div><b id="invt"></b><p id="invp"></p><div class="row"><button class="btn main" id="invy">Aceitar</button><button class="btn soft" id="invn">Agora não</button></div></div></div></div>
 <div id="tuto" role="dialog" aria-live="polite"><div class="glass"><canvas id="tuf" width="200" height="200"></canvas><div><b id="tun"></b><p id="tut"></p><div class="row"><button class="btn main" id="tuok">Continuar</button><button class="tiny" id="tuskip">Pular tutorial</button></div></div></div></div>
@@ -157,6 +157,7 @@
 <script src="src/games/sinuca.js"></script>
 <script src="src/vila/vila.js"></script>
 <script src="src/vila/casal.js"></script>
+<script src="src/vila/conversa.js"></script>
 <script src="src/vila/mapa.js"></script>
 <script src="src/vila/agua.js"></script>
 <script src="src/vila/visitantes.js"></script>

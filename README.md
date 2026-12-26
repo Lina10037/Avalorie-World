@@ -84,6 +84,7 @@ git push
 - **Fut, Ascensão, Morro, Pipas e Sinuca:** jogos originais do Avalorie. Para valerem no ranking online, rode `20261227000000_portal_expansao.sql`.
 - **Duelo na sala:** Fut e Pipas desafiam alguém que está na mesma vila (`src/games/versus.js`). O convite por `@` é só do Jogo Principal.
 - **Equipe Técnica:** o uniforme só é aceito pelo servidor na conta ADM.
+- **Conversa escrita:** em `src/vila/conversa.js`. O jogo reconhece o assunto e monta a resposta no próprio aparelho, sem IA externa e sem enviar o texto. Para ensinar um assunto novo, acrescente uma linha em `TEMAS`.
 - **Despedida (03/01, 17h):** o áudio é enviado pelo Painel ADM e fica no cofre até 16h45. A data está em `src/config.js` (`DESPEDIDA`). Com `DESPEDIDA_FECHA: false`, dá para voltar à vila depois.
 - **Mapa aberto:** castelo, barco, outra margem e água em `src/vila/mapa.js`.
 - **Visitantes fictícios:** um ou dois por vez, com agenda pelo relógio, em `src/vila/visitantes.js`. Ninguém aparece em duas salas.
@@ -93,6 +94,6 @@ git push
 
 - O jogo não escreve direto nas tabelas. Tudo passa por funções que conferem de quem é a sessão, com RLS ligado.
 - As senhas ficam embaralhadas (bcrypt) em um schema que a API não acessa. Não há recuperação de senha, porque não pedimos e-mail.
-- Não existe chat de texto livre. Os jogadores só veem `@`, personagem e movimento uns dos outros.
+- Não existe chat entre jogadores. O que se escreve para Luiz e Gabriella fica no aparelho. Os jogadores só veem `@`, personagem e movimento uns dos outros.
 - O Painel ADM fica escondido para os outros, mas o código do jogo roda no navegador: alguém técnico pode forçar o próprio aparelho a mostrar as telas do show. O que o banco protege de verdade é a música, os recordes por data e a conta ADM.
 - As partidas acontecem no aparelho de cada pessoa. O banco limita valores e frequência, mas alguém com conhecimento técnico ainda consegue enviar um recorde ou saldo falso. **Não use o ranking para dar prêmios** sem validar as partidas no servidor.
