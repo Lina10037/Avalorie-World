@@ -2,7 +2,7 @@
    MURAL DE RANKINGS
    ============================================================ */
 let rankTab = 'global', rankReq = 0;
-const RTABS = { global: 'Global', principal: 'Jogo Principal', especial: 'Especial Final de Ano', dia_01_01: '01/01', corrida: 'Corrida', pet: 'Pet', impostor: 'Impostor', corredeira: 'Corredeira', baile: 'Baile', pesca: 'Pescaria', fut: 'Fut', ascensao: 'Ascensão', morro: 'Morro', pipas: 'Pipas', sinuca: 'Sinuca' };
+const RTABS = { global: 'Global', principal: 'Jogo Principal', especial: 'Especial Final de Ano', dia_01_01: '01/01', corrida: 'Corrida', pet: 'Pet', impostor: 'Impostor', corredeira: 'Corredeira', baile: 'Baile', pesca: 'Pescaria', fut: 'Fut', ascensao: 'Ascensão', morro: 'Morro', pipas: 'Pipas', sinuca: 'Sinuca', melodia: 'Melodia' };
 async function renderRank() {
   $('#rtabs').replaceChildren(...Object.entries(RTABS).map(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === rankTab); b.onclick = () => { rankTab = k; SF.ui(); renderRank(); }; return b; }));
   const q = ++rankReq; let st = rankTab === 'global' ? 'O Global soma seus recordes em todos os jogos e divide por 10.' : 'Vale o seu melhor resultado.', L; if (Net.on) $('#rkst').textContent = 'Buscando o ranking...'; try { L = await Net.ranking(rankTab); } catch (e) { L = Net.localRank(rankTab); st = 'Sem conexão com o ranking online. Mostrando o deste aparelho.'; } if (q !== rankReq) return;

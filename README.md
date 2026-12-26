@@ -21,6 +21,7 @@ Canvas 2D ilustrado, JavaScript puro e Web Audio. Não precisa instalar nada par
    4. `20261226120000_jogos_novos.sql`
    5. `20261226200000_despedida.sql`
    6. `20261227000000_portal_expansao.sql`
+   7. `20261227120000_melodia.sql`
 4. No GitHub, em **Settings > Secrets and variables > Actions > Variables**, crie `SUPABASE_URL` e `SUPABASE_ANON_KEY` (a chave **publishable** ou **anon**).
 5. Rode o workflow de novo.
 
@@ -82,6 +83,8 @@ git push
 - **Explosão da Virada:** enche com inimigos, moedas e combos. No PC é a tecla R.
 - **Corredeira, Baile e Pescaria:** ficam em `src/games/`. Para valerem no ranking online, rode `20261226120000_jogos_novos.sql` no Supabase.
 - **Fut, Ascensão, Morro, Pipas e Sinuca:** jogos originais do Avalorie. Para valerem no ranking online, rode `20261227000000_portal_expansao.sql`.
+- **Futebol de times:** `src/games/futtime.js` (criador, partida rápida, temporada e sala). O 1x1 fica em `src/games/fut.js`.
+- **Salto da Melodia:** músicas em `MUSICAS` e timbres em `TIMBRES`, em `src/games/melodia.js`. São melodias em domínio público e uma original.
 - **Duelo na sala:** Fut e Pipas desafiam alguém que está na mesma vila (`src/games/versus.js`). O convite por `@` é só do Jogo Principal.
 - **Loja de pipas:** preços e força de cada pipa e linha ficam em `PIPAS` e `LINHAS`, em `src/games/pipas.js`. A batida é gerada em `src/core/audio.js` (`batePipa`).
 - **Equipe Técnica:** o uniforme só é aceito pelo servidor na conta ADM.

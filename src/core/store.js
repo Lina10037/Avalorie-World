@@ -7,7 +7,7 @@ const START_COINS = 150;
 const HANDLE = /^[a-z0-9][a-z0-9._]{1,16}[a-z0-9]$/;
 const cleanHandle = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^@+/, '').replace(/\s+/g, '_').replace(/[^a-z0-9._]/g, '').slice(0, 18);
 const SECRETS = ['boina', 'oculosd', 'cachecol', 'rua', 'moedas', 'emblema', 'reliquia', 'ovo'];
-const MODES = { principal: 'Jogo Principal', especial: 'Especial de Final de Ano', dia_01_01: 'Voo do Primeiro Sol', corrida: 'Corrida de Avalorie', pet: 'Cantinho Pet', impostor: 'Quem é o Impostor?', corredeira: 'Corredeira de Avalorie', baile: 'Baile das Lanternas', pesca: 'Pescaria do Lago', fut: 'Fut Avalorie', ascensao: 'Ascensão da Gravidade', morro: 'Subida do Morro', pipas: 'Duelo de Pipas', sinuca: 'Sinuca de Avalorie' };
+const MODES = { principal: 'Jogo Principal', especial: 'Especial de Final de Ano', dia_01_01: 'Voo do Primeiro Sol', corrida: 'Corrida de Avalorie', pet: 'Cantinho Pet', impostor: 'Quem é o Impostor?', corredeira: 'Corredeira de Avalorie', baile: 'Baile das Lanternas', pesca: 'Pescaria do Lago', fut: 'Fut Avalorie', ascensao: 'Ascensão da Gravidade', morro: 'Subida do Morro', pipas: 'Duelo de Pipas', sinuca: 'Sinuca de Avalorie', melodia: 'Salto da Melodia' };
 
 const freshSave = () => ({
   user: '', accent: '#38bdf8', char: null, look: 'proprio',
@@ -17,7 +17,7 @@ const freshSave = () => ({
   cons: { shield: 0, coffee: 0, battery: 0, ticket: 0 }, sel: 'shield',
   petItems: { racao: 0, sabonete: 0, bolinha: 0, caminha: 0, lacinho: 0, coleira: 0 },
   dia: { k: '', p: {}, c: [], s: 0, g: 0 }, vistos: {}, petUso: { roupa: '', truque: 0 }, peixes: {},
-  amigo: { n: '', g: '' }, pipas: { sel: 'losango', linha: 'comum', tem: {} }, pesca: { v: 0, l: 0, i: 0 }, vt: 0, vit: {}, carro: { m: 0, p: 0, t: 0 },
+  amigo: { n: '', g: '' }, pipas: { sel: 'losango', linha: 'comum', ceu: 'tarde', tem: {} }, pesca: { v: 0, l: 0, i: 0 }, time: null, temp: null, taca: 0, mel: { m: 'teclas', t: 'piano' }, vt: 0, vit: {}, carro: { m: 0, p: 0, t: 0 },
   secrets: [], aurora: 0, showYear: 0, pets: {}, pet: '', best: {}, pending: {}
 });
 const freshSet = () => ({ mute: 0, ctl: 'auto', tap: 1 });
