@@ -4,7 +4,7 @@
    ============================================================ */
 const ROOM_MAX = 12;
 const ERR = { USUARIO_EXISTE: 'Esse @ já tem dono. Escolha outro ou toque em Entrar.', SENHA_CURTA: 'A senha precisa ter pelo menos 6 caracteres.', DADOS_INVALIDOS: 'Confira o @ e tente de novo.', MUITAS_TENTATIVAS: 'Muitas tentativas. Espere 15 minutos e tente de novo.', USUARIO_NAO_ENCONTRADO: 'Não achei esse @. Confira com a pessoa.', CONVITE_PARA_SI: 'Você não pode convidar a si mesmo.', CONVITE_VENCIDO: 'Esse convite já venceu.', FILA_CHEIA: 'A fila está cheia. Volte daqui a pouco.', MUITO_RAPIDO: 'Calma! Espere alguns segundos.', SEM_VAGA: 'As vilas estão lotadas agora.' };
-const netMsg = e => { const m = String(e && e.message || e); for (const k in ERR) if (m.includes(k)) return ERR[k]; if (/anonymous/i.test(m)) return 'O login anônimo está desligado no Supabase. Veja o README.'; return 'Não consegui falar com o servidor. Tente de novo.'; };
+const netMsg = e => { const m = String(e && e.message || e); for (const k in ERR) if (m.includes(k)) return ERR[k]; if (/anonymous/i.test(m)) return 'As contas ainda não foram liberadas. Tente de novo daqui a pouco.'; return 'Não consegui falar com o servidor. Tente de novo.'; };
 const num = (v, a, b, d = 0) => Number.isFinite(v) ? clamp(v, a, b) : d;
 
 const Net = {

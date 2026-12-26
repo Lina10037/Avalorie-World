@@ -187,5 +187,6 @@ details{text-align:left;border:1px solid rgba(255,248,231,.2);border-radius:18px
 .tl.on{border-color:var(--gold);box-shadow:0 0 0 2.500px #1e3a8a,0 0 16px rgba(246,196,83,.8)}.tl:disabled{opacity:.55}
 .so-adm{display:none!important}.adm .so-adm{display:inline-flex!important}body:not(.net) .so-net{display:none!important}
 #adm{background:rgba(6,11,36,.55)}#adm .panel{max-width:560px}#adm .simb{grid-template-columns:repeat(2,minmax(0,1fr))}.duas{grid-template-columns:repeat(2,minmax(0,1fr))}
-.portrait .cre{grid-template-columns:minmax(0,1fr);gap:6px}.portrait .cprev canvas{max-height:23vh}.portrait #copts{max-height:36vh}.portrait .ttl2{margin-bottom:8px}.portrait .ttl2 canvas{width:46px;height:46px}
+.portrait .cre{grid-template-columns:minmax(0,1fr);gap:6px}.portrait .cprev canvas{max-height:23vh}.portrait #copts{max-height:36vh;overflow-y:auto}.portrait .ttl2{margin-bottom:8px}.portrait .ttl2 canvas{width:46px;height:46px}
 @media(max-height:480px){.cre .ttl2{display:none}#copts{max-height:52vh}#ctabs button{min-height:40px;padding:6px 13px}}
+.cprev canvas.dupla{max-height:64vh}.portrait .cprev canvas.dupla{max-height:34vh}
