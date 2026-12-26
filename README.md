@@ -18,6 +18,7 @@ Canvas 2D ilustrado, JavaScript puro e Web Audio. Não precisa instalar nada par
    1. `20261225000000_avalorie_world.sql`
    2. `20261225000100_jogadores_simulados.sql`
    3. `20261226000000_adm_e_show.sql`
+   4. `20261226120000_jogos_novos.sql`
 4. No GitHub, em **Settings > Secrets and variables > Actions > Variables**, crie `SUPABASE_URL` e `SUPABASE_ANON_KEY` (a chave **publishable** ou **anon**).
 5. Rode o workflow de novo.
 
