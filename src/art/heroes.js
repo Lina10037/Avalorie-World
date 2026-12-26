@@ -12,7 +12,14 @@ const FITS = {
   cyber: { name: 'Cyber Neon do Canal', G: { main: '#1b2850', dark: '#0d1532', shoe: '#17244a' }, L: { main: '#1b2850', dark: '#0d1532', pants: '#131c3a', shoe: '#17244a', strap: '#0d1532' } },
   vip: { name: 'Dourado VIP 1M Subs', G: { main: '#f3bd3e', dark: '#a86a1c', shoe: '#f6d27a' }, L: { main: '#eab23a', dark: '#9c631c', pants: '#dda233', shoe: '#8a5a22', strap: '#7a4a1a' } },
   aurora: { name: 'Aurora 2027', G: { main: '#3f7fd6', dark: '#1a2a74', shoe: '#c9e8f4' }, L: { main: '#2a3f96', dark: '#121d58', pants: '#1a2560', shoe: '#101a4a', strap: '#1a2560' } },
-  rua: { name: 'Conjunto Rua de Avalorie', garment: 'moletom', G: { main: '#2347b4', dark: '#13276c', pants: '#2c3350', shoe: '#f2efe6', strap: '#13276c' }, L: { main: '#2347b4', dark: '#13276c', pants: '#2c3350', shoe: '#f2efe6', strap: '#13276c' } }
+  rua: { name: 'Conjunto Rua de Avalorie', garment: 'moletom', G: { main: '#2347b4', dark: '#13276c', pants: '#2c3350', shoe: '#f2efe6', strap: '#13276c' }, L: { main: '#2347b4', dark: '#13276c', pants: '#2c3350', shoe: '#f2efe6', strap: '#13276c' } },
+  rubi: { name: 'Baile Rubi', G: { main: '#d8404e', dark: '#5c1424', shoe: '#ffd9a0' }, L: { main: '#b02c3c', dark: '#4a1420', pants: '#4a1420', shoe: '#2a1c1c', strap: '#4a1420' } },
+  esmeralda: { name: 'Jardim Esmeralda', G: { main: '#4fbf8c', dark: '#14523e', shoe: '#f4e6b0' }, L: { main: '#2f8f68', dark: '#103c30', pants: '#103c30', shoe: '#2a1c1c', strap: '#103c30' } },
+  sakura: { name: 'Festival das Flores', G: { main: '#f7bccb', dark: '#a8486c', shoe: '#fff3f6' }, L: { main: '#dc86a0', dark: '#6c2c48', pants: '#6c2c48', shoe: '#2a1c1c', strap: '#6c2c48' } },
+  gelo: { name: 'Inverno do Lago', G: { main: '#dff2fb', dark: '#4a86b8', shoe: '#ffffff' }, L: { main: '#8fc0e0', dark: '#2c5880', pants: '#2c5880', shoe: '#2a1c1c', strap: '#2c5880' } },
+  noturno: { name: 'Meia-Noite Estrelada', G: { main: '#5a4a9c', dark: '#1c1644', shoe: '#ffe39a' }, L: { main: '#40348c', dark: '#16123a', pants: '#16123a', shoe: '#2a1c1c', strap: '#16123a' } },
+  tropical: { name: 'Verão no Píer', G: { main: '#ffb35c', dark: '#c84a3c', shoe: '#fff0c8' }, L: { main: '#f0924a', dark: '#8c3a34', pants: '#8c3a34', shoe: '#2a1c1c', strap: '#8c3a34' } },
+  equipe: { name: 'Equipe Técnica', garment: 'moletom', G: { main: '#262b38', dark: '#12151d', pants: '#2c303c', shoe: '#1a1c24', strap: '#12151d' }, L: { main: '#262b38', dark: '#12151d', pants: '#2c303c', shoe: '#1a1c24', strap: '#12151d' } }
 };
 /* Personagens criados: o corpo e as cores dependem do perfil e da roupa vestida */
 const garmentOf = (who, fit) => { const H = HERO[who]; if (fit === 'proprio') return H.garment || 'camisa'; return FITS[fit].garment || null; };

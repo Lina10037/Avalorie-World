@@ -19,6 +19,7 @@ const Net = {
       await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'; s.onload = ok; s.onerror = () => no(new Error('biblioteca')); document.head.append(s); setTimeout(() => no(new Error('tempo')), 12000); });
       this.sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { storageKey: 'avalorie_auth' }, realtime: { params: { eventsPerSecond: 20 } } });
       const s = await this.sb.auth.getSession(); if (!s.data.session) { const r = await this.sb.auth.signInAnonymously(); if (r.error) throw r.error; }
+      this.sb.auth.onAuthStateChange((_, q) => { this.token = q ? q.access_token : ''; }); { const q = await this.sb.auth.getSession(); this.token = q.data.session ? q.data.session.access_token : ''; }
       this.on = true; const t0 = Date.now(); this.rpc('server_now').then(t => { if (t) CLK.off = new Date(t).getTime() - (t0 + Date.now()) / 2; }).catch(() => {});
       return await this.rpc('my_account');
     } catch (e) { this.on = false; this.err = e; return null; }
@@ -26,15 +27,21 @@ const Net = {
   async rpc(fn, args) { const r = await this.sb.rpc(fn, args); if (r.error) throw r.error; return r.data; },
   adopt(a) { // conta do servidor manda; o cache local só completa
     const p = a.progress || {}; DB = readDB(); const d = merge(merge(freshSave(), DB.acc[a.username]), p); Object.assign(d, { user: a.username, accent: a.accent, char: a.character && a.character.p ? cleanChar(a.character) : null, look: a.look, coins: a.coins, aurora: a.aurora_2027 ? 1 : 0, secrets: (a.secrets || []).filter(s => SECRETS.includes(s)), showYear: a.show_year || 0, pets: a.pets || {} });
-    d.best = { ...(DB.acc[a.username] || {}).best, ...a.scores }; DB.acc[a.username] = d; writeDB(); this.admin = a.is_admin === true; useAccount(a.username); for (const [m, v] of Object.entries(save.pending)) this.submit(m, v); this.watch();
+    const loc = DB.acc[a.username]; if (loc && loc.char && (loc.vt || 0) > (p.vt || 0)) { // este aparelho tem um visual mais novo que não chegou ao servidor
+      d.char = cleanChar(loc.char); d.accent = loc.accent; d.look = loc.look; d.vt = loc.vt; d.owned = { ...d.owned, ...loc.owned }; this.atrasado = 1; } d.best = { ...a.scores }; for (const [m, v] of Object.entries((loc || {}).best || {})) d.best[m] = max(v, d.best[m] || 0); DB.acc[a.username] = d; writeDB(); this.admin = a.is_admin === true; useAccount(a.username); for (const [m, v] of Object.entries(save.pending)) this.submit(m, v); this.watch(); if (this.atrasado) { this.atrasado = 0; this.salvaJa(); }
   },
   async create(u, pass, accent, char) { const a = await this.rpc('create_account', { p_username: u, p_password: pass, p_accent: accent, p_gender: char.p, p_character: char }); this.adopt(a); },
   async login(u, pass) { const a = await this.rpc('login_account', { p_username: u, p_password: pass }); if (!a) return false; this.adopt(a); return true; },
   async logout() { this.leave(); this.admin = false; if (this.on) { try { await this.rpc('logout_account'); } catch (e) { /* segue */ } } },
   queueSave() { if (!this.on || !save.user) return; clearTimeout(this.sq); this.sq = setTimeout(() => this.push(), 2500); },
+  pacote() { const s = save; return { accent: s.accent, gender: s.char ? s.char.p : 'n', character: s.char || {}, look: s.look, coins: s.coins, secrets: s.secrets, pets: s.pets, progress: { hero: s.hero, fit: s.fit, owned: s.owned, lv: s.lv, fx: s.fx, fxOn: s.fxOn, cons: s.cons, sel: s.sel, petItems: s.petItems, pet: s.pet, dia: s.dia, vistos: s.vistos, petUso: s.petUso, peixes: s.peixes, vt: s.vt, vit: s.vit, carro: s.carro } }; },
   async push() {
-    if (!this.on || !save.user) return; const s = save, b = { accent: s.accent, gender: s.char ? s.char.p : 'n', character: s.char || {}, look: s.look, coins: s.coins, secrets: s.secrets, pets: s.pets, progress: { hero: s.hero, fit: s.fit, owned: s.owned, lv: s.lv, fx: s.fx, fxOn: s.fxOn, cons: s.cons, sel: s.sel, petItems: s.petItems, pet: s.pet, dia: s.dia, vistos: s.vistos, petUso: s.petUso, peixes: s.peixes } }, j = JSON.stringify(b);
-    if (j === this.lastSave) return; try { await this.rpc('save_account', { p: b }); this.lastSave = j; } catch (e) { /* tenta no próximo salvamento */ }
+    if (!this.on || !save.user) return; const b = this.pacote(), j = JSON.stringify(b);
+    if (j === this.lastSave) return; try { await this.rpc('save_account', { p: b }); this.lastSave = j; this.falhas = 0; } catch (e) { this.falhas = (this.falhas || 0) + 1; if (this.falhas < 6) { clearTimeout(this.sq); this.sq = setTimeout(() => this.push(), 5000 * this.falhas); } }
+  },
+  async salvaJa() { clearTimeout(this.sq); await this.push(); },
+  despede() { // fechando o jogo: manda o que faltou sem esperar a resposta
+    if (!this.on || !save.user) return; const j = JSON.stringify(this.pacote()); if (j === this.lastSave) return; const t = this.token; if (!t) return; try { fetch(CONFIG.SUPABASE_URL + '/rest/v1/rpc/save_account', { method: 'POST', keepalive: true, headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ p: JSON.parse(j) }) }).catch(() => {}); } catch (e) { /* o aparelho guarda e envia na próxima entrada */ }
   },
   async submit(mode, pts) { if (!this.on || pts <= 0 || CLK.sim !== 'real') return; const u = save.user; save.pending[mode] = max(save.pending[mode] || 0, pts); for (let i = 0; i < 3; i++) { try { await this.rpc('submit_score', { p_mode: mode, p_points: floor(pts) }); if (save.user === u && save.pending[mode] <= pts) delete save.pending[mode]; persist(); return; } catch (e) { if (!/MUITO_RAPIDO/.test(e.message || '')) { if (/PONTOS|FECHADO|PARTICIPOU/.test(e.message || '')) { delete save.pending[mode]; persist(); } return; } await new Promise(r => setTimeout(r, 4500)); } } },
   async showSong() { if (!this.on) return null; try { const r = await this.sb.storage.from('show').download('Janelas_da_Paz.mp3'); return r.error ? null : r.data; } catch (e) { return null; } }, // cofre: o servidor só entrega para o ADM ou perto da meia-noite
@@ -54,7 +61,7 @@ const Net = {
   async join(avoid) {
     this.unroom(); this.peers.clear(); this.npcQ = { G: [], L: [] };
     if (this.on) {
-      try { const r = await this.rpc('join_villa', { p_avoid: avoid || null }); this.room = r.room; this.count = r.count; const n = r.room; this.ch = this.sb.channel('vila:' + n, { config: { broadcast: { self: false } } }).on('broadcast', { event: 's' }, m => this.peer(m.payload)).on('broadcast', { event: 'x' }, m => this.peers.delete(m.payload && m.payload.i)).on('postgres_changes', { event: '*', schema: 'public', table: 'npc_queue' }, () => this.npcPull()); this.ch.subscribe(); this.pt = setInterval(async () => { try { const q = await this.rpc('ping_villa'); if (!q) return this.join(); this.count = q.count; hudDirty = true; } catch (e) { /* sem rede por um instante */ } this.npcPull(); }, 12000); hudDirty = true; return; } catch (e) { toast(netMsg(e)); }
+      try { const r = await this.rpc('join_villa', { p_avoid: avoid || null }); this.room = r.room; this.count = r.count; const n = r.room; this.ch = this.sb.channel('vila:' + n, { config: { broadcast: { self: false } } }).on('broadcast', { event: 's' }, m => this.peer(m.payload)).on('broadcast', { event: 'x' }, m => this.peers.delete(m.payload && m.payload.i)).on('broadcast', { event: 'd' }, m => VS.chega(m.payload)).on('postgres_changes', { event: '*', schema: 'public', table: 'npc_queue' }, () => this.npcPull()); this.ch.subscribe(); this.pt = setInterval(async () => { try { const q = await this.rpc('ping_villa'); if (!q) return this.join(); this.count = q.count; hudDirty = true; } catch (e) { /* sem rede por um instante */ } this.npcPull(); }, 12000); hudDirty = true; return; } catch (e) { toast(netMsg(e)); }
     }
     this.post({ k: 'hi' }); await new Promise(r => setTimeout(r, 160)); let n = 1; while (n === avoid || this.occ(n) >= ROOM_MAX) n++; this.room = n; hudDirty = true;
   },
@@ -66,7 +73,10 @@ const Net = {
   sendState(s) { s.i = save.user; if (this.ch) this.ch.send({ type: 'broadcast', event: 's', payload: s }); else if (!this.on) this.post({ k: 'st', r: this.room, s }); },
   peer(s) { // dados de outro aparelho: valida tudo
     if (!s || !HANDLE.test(s.i || '') || s.i === save.user) return; let p = this.peers.get(s.i); if (!p) { if (this.peers.size >= ROOM_MAX - 1) return; p = { u: s.i, x: num(s.x, 0, PW, 700), y: num(s.y, 280, PH, 700), z: num(s.z, 0, 300), S: { t: 0, hx: 0, hy: 0, skirt: 0, cam: 0 }, ph: 0, pose: POSE.idle(0), face: 1, vx: 0 }; this.peers.set(s.i, p); hudDirty = true; }
-    p.tx = num(s.x, 0, PW, p.x); p.ty = num(s.y, 280, PH, p.y); p.tz = num(s.z, 0, 300); p.v = num(s.v, -600, 600); p.u2 = num(s.u, -600, 600); p.w = num(s.w, -1500, 1500); p.face = s.f < 0 ? -1 : 1; p.air = s.a ? 1 : 0; p.emo = num(s.e, 0, 3); p.at = Date.now(); p.pet = PETS[s.p] ? s.p : ''; p.barco = s.b ? 1 : 0; const l = FITS[s.l] ? s.l : 'proprio', ac = /^#[0-9a-f]{6}$/.test(s.o) ? s.o : '#38bdf8', ck = JSON.stringify(s.c) + ac; if (ck !== p.ck && ck.length < 600) { p.ck = ck; regChar('@' + s.i, s.c, ac); } p.look = l; p.ac = ac;
+    p.tx = num(s.x, 0, PW, p.x); p.ty = num(s.y, 280, PH, p.y); p.tz = num(s.z, 0, 300); p.v = num(s.v, -600, 600); p.u2 = num(s.u, -600, 600); p.w = num(s.w, -1500, 1500); p.face = s.f < 0 ? -1 : 1; p.air = s.a ? 1 : 0; p.emo = num(s.e, 0, 3); p.at = Date.now(); p.pet = PETS[s.p] ? s.p : ''; p.barco = s.b ? 1 : 0; let l = FITS[s.l] ? s.l : 'proprio'; if (l === 'equipe' && !this.tecnico(s.i)) l = 'proprio'; const ac = /^#[0-9a-f]{6}$/.test(s.o) ? s.o : '#38bdf8', ck = JSON.stringify(s.c) + ac; if (ck !== p.ck && ck.length < 600) { p.ck = ck; regChar('@' + s.i, s.c, ac); } p.look = l; p.ac = ac;
+  },
+  tec: new Map(), tecnico(u) { // o uniforme da equipe técnica só aparece em quem o servidor confirma
+    if (!this.on) return true; if (!this.tec.has(u)) { if (this.tec.size > 60) this.tec.clear(); this.tec.set(u, false); this.rpc('equipe_tecnica', { p_user: u }).then(r => this.tec.set(u, r === true)).catch(() => {}); } return this.tec.get(u);
   },
   prune() { const now = Date.now(); for (const [k, p] of this.peers) if (now - p.at > 7000) { this.peers.delete(k); hudDirty = true; } },
 
@@ -96,7 +106,7 @@ const Net = {
     if (!m || m.f === this.id || this.on) return; const me = save.user;
     if (m.k === 'st' && m.s) { this.all.set(m.f, { r: m.r, at: Date.now() }); if (m.r === this.room) this.peer(m.s); else this.peers.delete(m.s.i); hudDirty = true; }
     if (m.k === 'hi' && this.room) this.post({ k: 'here', r: this.room }); if (m.k === 'here') this.all.set(m.f, { r: m.r, at: Date.now() }); if (m.k === 'bye') { this.all.delete(m.f); this.peers.delete(m.fu); hudDirty = true; }
-    if (m.k === 'nq' && (m.n === 'G' || m.n === 'L')) this.lput(m.r, m.n, m.u); if (m.k === 'nx') this.ldel(m.u);
+    if (m.k === 'vs' && m.r === this.room) VS.chega(m.d); if (m.k === 'nq' && (m.n === 'G' || m.n === 'L')) this.lput(m.r, m.n, m.u); if (m.k === 'nx') this.ldel(m.u);
     if (m.k === 'inv' && m.to === me && this.onInvite) this.onInvite({ id: m.id, from: m.from, hero: m.hero === 'G' ? 'G' : 'L', seed: m.seed }); if (m.k === 'cx' && this.onCancel) this.onCancel(m.id);
     if (m.k === 'ans' && m.id === this.sent && this.sentI && this.onAnswer) this.onAnswer(!!m.ok, { id: m.id, seed: this.sentI.seed, peer: this.sentI.to }); if (m.k === 'p2' && m.id === this.p2id && this.onP2) this.onP2(m.d);
   }

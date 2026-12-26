@@ -15,7 +15,7 @@ const AQUA = {
   },
   /* ----- personagem visto de trás: oito passos prontos ----- */
   quadros() {
-    const w = this.who, look = w === 'eu' ? myLook() : 'gala', h = HERO[w], key = [w, look, h.skin, h.hair, h.h, (h.acc || []).join()].join(); if (this.qk === key) return; this.qk = key; this.Q = [];
+    const w = this.who, look = w === 'eu' ? myLook() : 'gala', h = HERO[w], key = [w, look, h.skin, h.hair, h.h, (h.acc || []).join(), h.vk].join(); if (this.qk === key) return; this.qk = key; this.Q = [];
     const corpo = (pose, S) => { const c = mk(300, 420), g = c.getContext('2d'); g.scale(1.9, 1.9); g.translate(79, 208); drawBody(g, w, look, pose, { blink: 0, mood: '', look: 0 }, { t: 1, hx: 0, hy: 0, skirt: 0, cam: 0, vira: 0, ...S }, { costas: 1 }); return c; };
     for (let i = 0; i < 8; i++) { const p = i / 8 * TAU, s = sin(p), a = corpo([s * .05, -s * .06, -.5 - s * .22, 1.5 + s * .25, .5 - s * .22, -1.5 + s * .25, -.1, .06, .1, .06, 0], { hx: s * 3, skirt: s * 4 }), c = mk(300, 420), g = c.getContext('2d'), hip = 250, cx = 150; // cada perna sobe e desce: encurta a que está no ar
       for (const q of [-1, 1]) { const k = 1 - max(0, q * s) * .4; g.save(); g.beginPath(); g.rect(q < 0 ? 0 : cx, 0, cx, 420); g.clip(); g.drawImage(a, 0, hip, 300, 420 - hip, 0, hip, 300, (420 - hip) * k); g.restore(); } g.drawImage(a, 0, 0, 300, hip + 1, 0, 0, 300, hip + 1); this.Q.push(c); }

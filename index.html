@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Avalorie World</title>
-<meta name="claude:search" content="Mundo de jogos 2D ilustrado, em português, com tema de festa de fim de ano. A pessoa cria um @ e um personagem, passeia por uma vila com estátua, barracas, palco e segredos, e entra por um portal em seis jogos: plataforma, especial da meia-noite, voo de balão, corrida de carro, cuidado de pets e dedução social. Funciona no teclado e no toque.">
+<meta name="claude:search" content="Mundo de jogos 2D ilustrado, em português, com tema de festa de fim de ano. A pessoa cria um @ e um personagem, passeia por uma vila com estátua, barracas, palco e segredos, e entra por um portal em catorze jogos, entre eles plataforma, corrida, futebol, sinuca, pipas, dança, pesca, cuidado de pets e dedução social. Funciona no teclado e no toque.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1633">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -40,10 +40,13 @@
 <div id="impb"><button id="bkill" class="btn">Tirar de cena</button><button id="bsab" class="btn">Sabotar</button></div>
 
 <!-- ===== Toque ===== -->
+<div id="ped"><button class="tb" id="pfr" aria-label="Frear">Freio</button><button class="tb" id="pac" aria-label="Acelerar">Acelera</button></div>
+<div id="sinc"><button id="sef" type="button" aria-label="Efeito na bola branca"><i></i></button><div id="sfo" role="slider" aria-label="Força da tacada" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="sfv"></i><b>Força</b></div></div>
 <div id="touch">
   <div id="joy" aria-label="Direcional"><i></i></div>
   <button class="tb" id="tatk" aria-label="Atacar"><svg viewBox="0 0 24 24" fill="#fff8e7"><path d="m12 2 2.300 6.400L21 6.500l-3.700 5.500 3.700 5.500-6.700-1.900L12 22l-2.300-6.400L3 17.500 6.700 12 3 6.500l6.700 1.900z"/></svg></button>
   <button class="tb" id="tesp" aria-label="Explosão da Virada"><i></i><svg viewBox="0 0 24 24" fill="#fff8e7"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></button>
+  <button class="tb" id="tdri" aria-label="Driblar ou esquivar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff8e7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 6 6 6-6 6M13 6l6 6-6 6"/></svg></button>
   <button class="tb" id="tjump" aria-label="Pular"><svg viewBox="0 0 24 24" fill="none" stroke="#fff8e7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13.500 7-7 7 7M12 7v12"/></svg></button>
 </div>
 <div id="itembox"><button id="swap" class="glass" aria-label="Trocar consumível"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></button><button id="item" class="glass" aria-label="Usar consumível"><canvas width="96" height="96"></canvas><b>0</b></button></div>
@@ -86,6 +89,8 @@
 
 <section id="missoes" class="screen"><div class="panel glass"><div class="ph" style="padding:0"><h2>Missões do dia</h2><button class="ico glass" data-act="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="presente"></div><div id="mlista"></div><p class="hint" id="mhint"></p></div></section>
 <section id="petloja" class="screen"><div class="panel glass"><div class="ph"><h2>Mercadinho Pet</h2><div class="purse"><canvas class="cn" width="48" height="48"></canvas><span class="wal">0</span></div><button class="ico glass" data-act="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="tabs" id="ptabs" role="tablist"></div><div class="pb"><p class="hint" id="pdica"></p><div id="pgoods"></div></div></div></section>
+<section id="versus" class="screen"><div class="panel glass"><div class="ph" style="padding:0"><h2 id="vst"></h2><button class="ico glass" data-act="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><p id="vsv" class="hint"></p><h3>Contra a IA</h3><div id="vsn" class="tabs" role="tablist"></div><button class="btn main" data-act="vsia">Jogar agora</button><button class="btn soft" id="vsd" data-act="vsdois">Dois jogadores neste aparelho</button><div id="vsp"><h3>Contra alguém desta sala</h3><div id="vsl"></div></div></div></section>
+<section id="foto" class="screen"><div class="panel glass"><div class="ph" style="padding:0"><h2>Que foto linda!</h2><button class="ico glass" data-act="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="fotoc"></div><button class="btn main" data-act="fotob">Guardar a foto</button></div></section>
 <section id="aquaset" class="screen"><div class="panel glass"><div class="ph" style="padding:0"><h2>Quem vai correr?</h2><button class="ico glass" data-act="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="aquac"></div><button class="btn main" data-act="aquago">Correr</button></div></section>
 <section id="album" class="screen"><div class="panel glass wide"><div class="ph" style="padding:0"><h2>Álbum do Lago</h2><button class="ico glass" data-act="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="albl"></div></div></section>
 <section id="coach" class="screen"><div class="panel glass"><div class="coh"><canvas id="cof" width="260" height="260"></canvas><div><b id="con"></b><p id="cot"></p></div></div><h2 id="cotit"></h2><ul id="col"></ul><button class="btn main" id="cook">Começar</button></div></section>
@@ -104,9 +109,10 @@
   <p class="hint">Enquanto o relógio estiver simulado, pontos e trajes não são gravados.</p></div></section>
 
 <section id="over" class="screen"><div class="panel glass"><h2 id="ovt">Quase lá!</h2><p id="ovp"></p><div class="big" id="ovs">0</div><button class="btn main" data-act="again">Tentar de novo</button><button class="btn soft" data-act="cont" id="contb">Continuar</button><div class="row"><button class="btn soft" style="flex:1" data-act="shop" id="ovshop">Loja</button><button class="btn soft" style="flex:1" data-act="vila">Voltar à vila</button></div></div></section>
-<section id="result" class="screen"><div class="panel glass"><h2 id="rst"></h2><p id="rsp"></p><div class="big" id="rss"></div><p id="rsr"></p><div id="aur"><canvas width="300" height="330"></canvas><div><b>Traje Aurora 2027 é seu!</b><span>Exclusivo de quem chegou ao abraço. Vista em Meu personagem ou na aba Trajes.</span></div></div><button class="btn main" data-act="replay" id="rsb">Jogar de novo</button><button class="btn soft" data-act="rank">Ver rankings</button><button class="btn soft" data-act="vila">Voltar à vila</button></div></section>
+<section id="result" class="screen"><div class="panel glass"><h2 id="rst"></h2><p id="rsp"></p><div class="big" id="rss"></div><p id="rsr"></p><div id="aur"><canvas width="300" height="330"></canvas><div><b>Traje Aurora 2027 é seu!</b><span>Exclusivo de quem chegou ao abraço. Vista em Meu personagem ou na aba Trajes.</span></div></div><div id="oficina" style="display:none"></div><button class="btn main" data-act="replay" id="rsb">Jogar de novo</button><button class="btn soft" data-act="rank">Ver rankings</button><button class="btn soft" data-act="vila">Voltar à vila</button></div></section>
 
 <div id="dlg" role="dialog" aria-live="polite"><div class="glass"><canvas id="dface" width="160" height="160"></canvas><div><b id="dname"></b><p id="dtxt"></p><div id="dopt"></div></div></div></div>
+<div id="duelo" role="alertdialog"><div class="glass"><canvas width="140" height="140"></canvas><div><b id="dst2"></b><p id="dsp2"></p><div class="row"><button class="btn main" id="dueloy">Aceitar</button><button class="btn soft" id="duelon">Agora não</button></div></div></div></div>
 <div id="inv" role="alertdialog"><div class="glass"><canvas width="140" height="140"></canvas><div><b id="invt"></b><p id="invp"></p><div class="row"><button class="btn main" id="invy">Aceitar</button><button class="btn soft" id="invn">Agora não</button></div></div></div></div>
 <div id="tuto" role="dialog" aria-live="polite"><div class="glass"><canvas id="tuf" width="200" height="200"></canvas><div><b id="tun"></b><p id="tut"></p><div class="row"><button class="btn main" id="tuok">Continuar</button><button class="tiny" id="tuskip">Pular tutorial</button></div></div></div></div>
 <div id="despui"><p id="dcap" aria-live="polite"></p><button class="ico glass" id="dmute" data-act="mute" aria-label="Desligar som"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/></svg></button><button class="btn soft" id="dsair" data-act="dsai">Fechar ensaio</button>
@@ -143,7 +149,14 @@
 <script src="src/games/dia0101.js"></script>
 <script src="src/games/corrida.js"></script>
 <script src="src/games/impostor.js"></script>
+<script src="src/games/versus.js"></script>
+<script src="src/games/fut.js"></script>
+<script src="src/games/ascensao.js"></script>
+<script src="src/games/morro.js"></script>
+<script src="src/games/pipas.js"></script>
+<script src="src/games/sinuca.js"></script>
 <script src="src/vila/vila.js"></script>
+<script src="src/vila/casal.js"></script>
 <script src="src/vila/mapa.js"></script>
 <script src="src/vila/agua.js"></script>
 <script src="src/vila/visitantes.js"></script>

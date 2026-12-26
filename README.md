@@ -20,6 +20,7 @@ Canvas 2D ilustrado, JavaScript puro e Web Audio. Não precisa instalar nada par
    3. `20261226000000_adm_e_show.sql`
    4. `20261226120000_jogos_novos.sql`
    5. `20261226200000_despedida.sql`
+   6. `20261227000000_portal_expansao.sql`
 4. No GitHub, em **Settings > Secrets and variables > Actions > Variables**, crie `SUPABASE_URL` e `SUPABASE_ANON_KEY` (a chave **publishable** ou **anon**).
 5. Rode o workflow de novo.
 
@@ -64,7 +65,7 @@ git push
 | `src/art/` | Cenários, Luiz Fernando, Gabriella e personagens criados |
 | `src/net/` | Supabase, Realtime e modo local |
 | `src/vila/` | Vila, NPCs, show e segredos |
-| `src/games/` | Jogo Principal (com dupla e Especial), Corrida, Pet, 01/01 e Impostor |
+| `src/games/` | Jogo Principal (com dupla e Especial), Corrida, Pet, 01/01, Impostor, Corredeira, Baile, Pescaria, Fut, Ascensão, Morro, Pipas e Sinuca |
 | `src/ui/` | Conta, criador, loja, rankings, telas e controles |
 | `public/assets/` | Imagens originais, sem alteração, e a música base |
 | `public/assets/derivados/` | Vila sem as pessoas, versões de sol e chuva, e as peças dos personagens (rostos, cabelos, roupas, acessórios e o casal) recortadas da arte |
@@ -80,6 +81,9 @@ git push
 - **Pets:** a comida é comprada com moedas no Mercadinho. Preços e efeitos ficam em `COMIDAS` e `PETITENS`, em `src/games/pet.js`.
 - **Explosão da Virada:** enche com inimigos, moedas e combos. No PC é a tecla R.
 - **Corredeira, Baile e Pescaria:** ficam em `src/games/`. Para valerem no ranking online, rode `20261226120000_jogos_novos.sql` no Supabase.
+- **Fut, Ascensão, Morro, Pipas e Sinuca:** jogos originais do Avalorie. Para valerem no ranking online, rode `20261227000000_portal_expansao.sql`.
+- **Duelo na sala:** Fut e Pipas desafiam alguém que está na mesma vila (`src/games/versus.js`). O convite por `@` é só do Jogo Principal.
+- **Equipe Técnica:** o uniforme só é aceito pelo servidor na conta ADM.
 - **Despedida (03/01, 17h):** o áudio é enviado pelo Painel ADM e fica no cofre até 16h45. A data está em `src/config.js` (`DESPEDIDA`). Com `DESPEDIDA_FECHA: false`, dá para voltar à vila depois.
 - **Mapa aberto:** castelo, barco, outra margem e água em `src/vila/mapa.js`.
 - **Visitantes fictícios:** um ou dois por vez, com agenda pelo relógio, em `src/vila/visitantes.js`. Ninguém aparece em duas salas.

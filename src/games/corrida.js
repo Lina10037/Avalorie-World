@@ -3,7 +3,7 @@
    ============================================================ */
 /* Peças prontas da pista, no traço da ilustração */
 const _pil = {}; function piloto(who, look) { // cabeça e ombros vistos de trás
-  const h = HERO[who], k = who + look + (who === 'eu' ? [h.skin, h.hair, h.h, h.acc].join() : ''); if (_pil[k]) return _pil[k]; const c = mk(224, 224), g = c.getContext('2d'); g.scale(1.55, 1.55); g.translate(72, 158); drawBody(g, who, look, POSE.idle(0), { blink: 0, mood: '', look: 0 }, { t: 1, hx: 0, vira: 0 }, { costas: 1 }); return _pil[k] = c;
+  const h = HERO[who], k = who + look + (who === 'eu' ? h.vk : ''); if (_pil[k]) return _pil[k]; const c = mk(224, 224), g = c.getContext('2d'); g.scale(1.55, 1.55); g.translate(72, 158); drawBody(g, who, look, POSE.idle(0), { blink: 0, mood: '', look: 0 }, { t: 1, hx: 0, vira: 0 }, { costas: 1 }); return _pil[k] = c;
 }
 const _arv = []; function pistaArvore(v) { // copa pintada folha a folha, com luzinhas
   if (_arv[v]) return _arv[v]; const c = mk(480, 612), g = c.getContext('2d'), R = rng(v * 31); g.scale(2, 2); g.lineJoin = 'round'; g.beginPath(); g.moveTo(104, 304); g.quadraticCurveTo(114, 250, 104, 190); g.lineTo(140, 190); g.quadraticCurveTo(128, 250, 142, 304); g.closePath(); g.fillStyle = hgrad(g, 104, 140, '#3c2420', '#8a5a40', '#4a2c24'); g.fill(); g.strokeStyle = '#24140f'; g.lineWidth = 3; g.stroke();

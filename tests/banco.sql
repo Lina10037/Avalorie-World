@@ -18,6 +18,8 @@ grant select, insert, update, delete on storage.objects to anon, authenticated; 
 \i supabase/migrations/20261226120000_jogos_novos.sql
 \i supabase/migrations/20261226200000_despedida.sql
 \i supabase/migrations/20261226200000_despedida.sql
+\i supabase/migrations/20261227000000_portal_expansao.sql
+\i supabase/migrations/20261227000000_portal_expansao.sql
 
 create function pg_temp.sou(n int) returns void language sql as $$ select set_config('test.uid', '00000000-0000-0000-0000-' || lpad(n::text, 12, '0'), false) $$;
 create function pg_temp.falha(q text, esperado text) returns void language plpgsql as $$
@@ -25,8 +27,8 @@ begin execute q; raise exception 'NAO_FALHOU: %', q;
 exception when others then if sqlerrm not like '%' || esperado || '%' then raise exception 'esperava %, veio % em %', esperado, sqlerrm, q; end if; end $$;
 create function pg_temp.ok(c boolean, m text) returns void language plpgsql as $$ begin if c is not true then raise exception 'FALHOU: %', m; end if; end $$;
 
-select pg_temp.ok((select max(points) = 8770 and count(*) = 10 from global_ranking), 'global simulado');
-select pg_temp.ok((select count(*) = 30 from scores where mode in ('corredeira', 'baile', 'pesca')), 'recordes simulados dos jogos novos');
+select pg_temp.ok((select max(points) = 11968 and count(*) = 10 from global_ranking), 'global simulado');
+select pg_temp.ok((select count(*) = 80 from scores where mode in ('corredeira', 'baile', 'pesca', 'fut', 'ascensao', 'morro', 'pipas', 'sinuca')), 'recordes simulados dos jogos novos');
 
 set role authenticated;
 do $$ begin for n in 1..14 loop perform pg_temp.sou(n); perform create_account('jogador' || n, 'segredo' || n, '#38bdf8', 'f', '{"p":"f"}'); end loop; end $$;
@@ -50,11 +52,13 @@ select pg_temp.ok((select count(*) = 24 from (select username, character from pr
 -- recordes
 select pg_temp.sou(1);
 select submit_score('corrida', 5000); select submit_score('corredeira', 41000); select submit_score('baile', 9000); select submit_score('pesca', 4000);
+select submit_score('fut', 3000); select submit_score('ascensao', 30000); select submit_score('morro', 5000); select submit_score('pipas', 1000); select submit_score('sinuca', 2000);
+select pg_temp.falha($$select submit_score('pipas', 15001)$$, 'PONTOS_INVALIDOS');
 select pg_temp.falha($$select submit_score('baile', 15001)$$, 'PONTOS_INVALIDOS');
 select pg_temp.falha($$select submit_score('corrida', 6000)$$, 'MUITO_RAPIDO');
 select pg_temp.falha($$select submit_score('corrida', 999999)$$, 'PONTOS_INVALIDOS');
 select pg_temp.falha($$select submit_score('especial', 6000)$$, 'NAO_PARTICIPOU');
-select pg_temp.ok((select points = 5900 from global_ranking where username = 'jogador1'), 'global do jogador');
+select pg_temp.ok((select points = 10000 from global_ranking where username = 'jogador1'), 'global do jogador');
 select save_account('{"look":"aurora","secrets":["boina","inventado"],"coins":99999999}');
 select pg_temp.ok(my_account()->>'look' = 'proprio' and my_account()->'secrets' = '["boina"]' and (my_account()->>'coins')::int = 6150, 'limites do salvamento');
 
@@ -99,7 +103,11 @@ select pg_temp.falha($$insert into storage.objects (bucket_id, name) values ('sh
 select pg_temp.ok(private.despedida_aberta('2027-01-03 16:45:00-03') and not private.despedida_aberta('2027-01-03 16:44:00-03') and not private.despedida_aberta('2027-01-01 00:01:00-03'), 'horário da despedida');
 select save_account('{"is_admin": true, "progress": {"is_admin": true}}'); select pg_temp.ok(not (my_account()->>'is_admin')::boolean, 'não dá para se promover');
 select pg_temp.ok(private.show_aberto('2026-12-31 23:50:00-03') and private.show_aberto('2027-01-01 00:03:00-03') and not private.show_aberto('2026-12-31 23:49:00-03') and not private.show_aberto('2027-01-02 00:00:00-03') and not private.show_aberto('2026-12-26 12:00:00-03'), 'horário do cofre');
+-- uniforme da equipe técnica
+select pg_temp.sou(5); select save_account('{"look": "equipe"}'); select pg_temp.ok((my_account()->>'look') <> 'equipe' and not equipe_tecnica('jogador5'), 'jogador não veste o uniforme');
+select pg_temp.sou(1); select save_account('{"look": "equipe"}'); select pg_temp.sou(5); select pg_temp.ok(equipe_tecnica('jogador1') and not equipe_tecnica('rafa_mendes'), 'uniforme só do ADM');
 reset role; set role anon;
+select pg_temp.falha($$select equipe_tecnica('jogador1')$$, 'permission denied');
 select pg_temp.ok((select count(*) = 0 from storage.objects), 'visitante sem conta não ouve');
 select pg_temp.falha($$select join_villa()$$, 'permission denied');
 select pg_temp.ok((select count(*) >= 10 from global_ranking), 'ranking público');

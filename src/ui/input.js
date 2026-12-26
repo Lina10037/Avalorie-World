@@ -14,9 +14,9 @@ addEventListener('keydown', e => {
   if (k === 'jump' && (G.mode !== 'vila' || e.code === 'Space')) press.jump(); if (k === 'atk') { press.attack(); if (G.state === 'mini') P.atkBuf = .15; } if (k === 'item') press.item(); if (k === 'esp') explosao(); if (k === 'swap' && G.mode === 'principal') swapItem(); if (k === 'use') { if (G.mode === 'vila') interact(); else if (G.mode === 'imp') IMP.act(); else if (G.mode === 'principal' || G.mode === 'especial') { P.cheerT = 1; } }
 });
 addEventListener('keyup', e => { if (held.delete(e.code)) sync(); });
-addEventListener('blur', () => { releaseAll(); if (active() && !G.fin && G.mode !== 'vila' && !COOP && G.mode !== 'pet') pause(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { persistNow(); if (active() && !G.fin && G.mode !== 'vila' && !COOP) pause(); if (AU.ctx) AU.ctx.suspend().catch(() => {}); if (SONG.el) SONG.el.pause(); if (BASE.el) BASE.el.pause(); } else { if (AU.ctx) AU.ctx.resume().catch(() => {}); if (SONG.on && !SHOW.parado) songPlay(SHOW.now()); } });
-addEventListener('pagehide', () => { persistNow(); Net.post({ k: 'bye' }); });
+addEventListener('blur', () => { releaseAll(); if (active() && !G.fin && G.mode !== 'vila' && !COOP && !VS.on && G.mode !== 'pet') pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { persistNow(); Net.despede(); if (active() && !G.fin && G.mode !== 'vila' && !COOP && !VS.on) pause(); if (AU.ctx) AU.ctx.suspend().catch(() => {}); if (SONG.el) SONG.el.pause(); if (BASE.el) BASE.el.pause(); } else { if (AU.ctx) AU.ctx.resume().catch(() => {}); if (SONG.on && !SHOW.parado) songPlay(SHOW.now()); } });
+addEventListener('pagehide', () => { persistNow(); Net.despede(); Net.post({ k: 'bye' }); });
 function swapItem() { const L = ['shield', 'coffee', 'battery']; save.sel = L[(L.indexOf(save.sel) + 1) % 3]; SF.ui(); hudDirty = true; persist(); toast(ITEMS[save.sel].name + ` · ${save.cons[save.sel]}`, 1300); }
 
 /* Direcional analógico: a velocidade acompanha a distância do polegar */
@@ -25,9 +25,10 @@ function joyMove(e) { const b = JOY.el.getBoundingClientRect(), R = b.width / 2 
 JOY.el.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); if (JOY.id !== null) return; JOY.id = e.pointerId; try { JOY.el.setPointerCapture(e.pointerId); } catch (_) { /* ok */ } joyMove(e); }); JOY.el.addEventListener('pointermove', e => { if (e.pointerId === JOY.id) joyMove(e); });
 for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) JOY.el.addEventListener(n, e => { if (e.pointerId !== JOY.id) return; JOY.id = null; IN.ax = IN.ay = 0; tch.down = 0; JOY.nub.style.transform = ''; sync(); });
 function hold(el, k, fn) { const pid = new Set(); el.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); try { el.setPointerCapture(e.pointerId); } catch (_) { /* ok */ } pid.add(e.pointerId); el.classList.add('on'); if (k) { tch[k] = 1; sync(); } fn(); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(n, e => { if (pid.delete(e.pointerId) && !pid.size) { el.classList.remove('on'); if (k) { tch[k] = 0; sync(); } } }); }
-hold($('#tjump'), 'jump', press.jump); hold($('#tatk'), 'atk', () => { press.attack(); if (G.state === 'mini') P.atkBuf = .15; }); hold($('#tesp'), '', explosao); hold($('#item'), '', press.item); hold($('#swap'), '', swapItem);
+hold($('#tjump'), 'jump', press.jump); hold($('#tatk'), 'atk', () => { press.attack(); if (G.state === 'mini') P.atkBuf = .15; }); hold($('#tesp'), '', explosao); hold($('#item'), '', press.item); hold($('#tdri'), 'item', () => {}); hold($('#pfr'), 'l', () => {}); hold($('#pac'), 'r', () => {}); hold($('#swap'), '', swapItem);
 /* Tocar ou clicar no chão da vila para andar */
-canvas.addEventListener('pointermove', e => { if (G.mode === 'pet' && PETG.jogo && !stack.length) PETG.tap(e.clientX); });
-canvas.addEventListener('pointerdown', e => { audioInit(); if (DESP.on || SHOW.on || !active() || VL.dlg) return; if (G.mode === 'pet') return PETG.tap(e.clientX); if (G.mode !== 'vila' || !settings.tap) return; vilaTap(e.clientX, e.clientY); });
+canvas.addEventListener('pointermove', e => { if (G.mode === 'pet' && PETG.jogo && !stack.length) PETG.tap(e.clientX); if (G.mode === 'sinuca' && e.buttons && SIN.toc && active()) SIN.aponta(e.clientX, e.clientY); });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { SIN.toc = 0; SIN.larga(); });
+canvas.addEventListener('pointerdown', e => { audioInit(); if (DESP.on || SHOW.on || !active() || VL.dlg) return; if (G.mode === 'pet') return PETG.tap(e.clientX); if (G.mode === 'sinuca') { SIN.toc = 1; return SIN.aponta(e.clientX, e.clientY, 1); } if (G.mode !== 'vila' || !settings.tap) return; vilaTap(e.clientX, e.clientY); });
 for (const n of ['gesturestart', 'dblclick', 'contextmenu', 'selectstart']) document.addEventListener(n, e => { if (!/INPUT|SELECT/.test(e.target.tagName)) e.preventDefault(); }, { passive: false });
 document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !(e.target.closest && e.target.closest('.screen,#petlist'))) e.preventDefault(); }, { passive: false });
