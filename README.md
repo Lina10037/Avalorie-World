@@ -65,7 +65,7 @@ git push
 | `src/games/` | Jogo Principal (com dupla e Especial), Corrida, Pet, 01/01 e Impostor |
 | `src/ui/` | Conta, criador, loja, rankings, telas e controles |
 | `public/assets/` | Imagens originais, sem alteração, e a música base |
-| `public/assets/derivados/` | Vila sem as pessoas, versões de sol e chuva, e recortes |
+| `public/assets/derivados/` | Vila sem as pessoas, versões de sol e chuva, e as peças dos personagens (rostos, cabelos, roupas, acessórios e o casal) recortadas da arte |
 | `supabase/migrations/` | Tabelas, funções, RLS e jogadores simulados |
 
 ## Regras que vale conhecer

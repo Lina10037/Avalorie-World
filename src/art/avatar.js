@@ -21,11 +21,12 @@ function cleanChar(c) {
   for (const k of ['p', 'hair', 'gar']) o[k] = CH_OPT[k].some(q => q[0] === c[k]) ? c[k] : d[k];
   for (const k of ['skin', 'hc', 'eye', 'c1', 'c2']) o[k] = Number.isInteger(c[k]) && CH_OPT[k][c[k]] ? c[k] : d[k];
   const it = (k, n) => { if (Number.isInteger(c[k]) && c[k] >= 0 && c[k] < n) o[k] = c[k]; }; it('h', CABELOS.length); it('x', EXPRESSOES.length); it('t', GRATIS.length); if (o.h !== undefined) o.hair = CABELOS[o.h][0]; o.det = Array.isArray(c.det) ? DETALHES.map(d => d[0]).filter(d => c.det.includes(d)) : [];
+  if (o.h === undefined) { o.h = { longo: 6, cachos: 2, coque: 15, black: 27, trancas: 11, rabo: 7, chanel: 35, curto: 0, topete: 13, raspado: 28, ondulado: 4, dois: 12, marias: 43, dreads: 16, cortina: 30, moicano: 41, coroa: 47 }[o.hair] ?? 0; } if (o.t === undefined) o.t = { vestido: 29, saia: 24, camiseta: [0, 1, 2][o.c1 % 3], camisa: 15, moletom: o.c1 % 2 ? 7 : 8, jaqueta: o.c1 % 2 ? 6 : 5 }[o.gar] ?? 0;
   o.acc = Array.isArray(c.acc) ? CH_OPT.acc.map(a => a[0]).filter(a => c.acc.includes(a)).slice(0, 8) : []; return o;
 }
 function regChar(id, ch, accent) {
   const c = cleanChar(ch), skin = CH_OPT.skin[c.skin], hair = CH_OPT.hc[c.hc], T0 = c.t !== undefined ? GRATIS[c.t] : null, m = T0 ? T0[2] : CH_OPT.c1[c.c1], pants = T0 ? T0[3] : CH_OPT.c2[c.c2], gar = T0 ? T0[1] : c.gar, X = c.x !== undefined ? EXPRESSOES[c.x][0] : '', fem = c.p === 'f' ? 1 : 0;
-  HERO[id] = { name: id, skin, skinD: mix(skin, '#4a1c10', .42), hair, hairL: mix(hair, '#ffe2b0', .3), iris: CH_OPT.eye[c.eye], lip: fem ? mix(skin, '#b0263c', .6) : mix(skin, '#7a2a2a', .45), voice: fem ? 1.4 : c.p === 'n' ? 1.15 : .9, base: fem ? 'G' : 'L', fem, style: c.hair, hv: c.h !== undefined ? CABELOS[c.h][2] || 0 : 0, garment: gar, extra: T0 && T0[4] || '', det: c.det, exp: X === 'calmo' || X === 'dorme' ? '' : X, lid: X === 'calmo' ? .34 : X === 'dorme' ? 1 : 0, acc: T0 && T0[4] === 'cinto' ? [...c.acc, 'cinto'] : c.acc, neutral: c.p === 'n', accent: accent || '#2d6fb8', col: accent || '#f6c453', own: { main: m, dark: mix(m, '#0c1236', .42), pants, shoe: gar === 'vestido' ? mix(m, '#0c1236', .25) : T0 ? mix(pants, '#1a1410', .5) : '#f2efe6', strap: mix(m, '#0c1236', .5) } };
+  HERO[id] = { h: c.h, t: c.t, x: c.x, barba: c.acc.includes('barba') ? 1 : 0, name: id, skin, skinD: mix(skin, '#4a1c10', .42), hair, hairL: mix(hair, '#ffe2b0', .3), iris: CH_OPT.eye[c.eye], lip: fem ? mix(skin, '#b0263c', .6) : mix(skin, '#7a2a2a', .45), voice: fem ? 1.4 : c.p === 'n' ? 1.15 : .9, base: fem ? 'G' : 'L', fem, style: c.hair, hv: c.h !== undefined ? CABELOS[c.h][2] || 0 : 0, garment: gar, extra: T0 && T0[4] || '', det: c.det, exp: X === 'calmo' || X === 'dorme' ? '' : X, lid: X === 'calmo' ? .34 : X === 'dorme' ? 1 : 0, acc: T0 && T0[4] === 'cinto' ? [...c.acc, 'cinto'] : c.acc, neutral: c.p === 'n', accent: accent || '#2d6fb8', col: accent || '#f6c453', own: { main: m, dark: mix(m, '#0c1236', .42), pants, shoe: gar === 'vestido' ? mix(m, '#0c1236', .25) : T0 ? mix(pants, '#1a1410', .5) : '#f2efe6', strap: mix(m, '#0c1236', .5) } };
   return id;
 }
 
@@ -115,16 +116,16 @@ function coatChest(g, H, c) { g.fillStyle = '#fff8e7'; g.beginPath(); g.moveTo(-
 
 /* ---------- Jogadores simulados (os mesmos do seed do banco) ---------- */
 const SIM = [
-  ['rafa_mendes', 6420, { p: 'm', skin: 2, hair: 'topete', hc: 1, eye: 0, gar: 'jaqueta', c1: 5, c2: 0, acc: ['fones'] }],
-  ['beatriz.lima', 5870, { p: 'f', skin: 4, hair: 'black', hc: 0, eye: 1, gar: 'vestido', c1: 2, c2: 0, acc: ['brinco'] }],
-  ['thiago_caxias', 5310, { p: 'm', skin: 6, hair: 'raspado', hc: 0, eye: 0, gar: 'moletom', c1: 1, c2: 1, acc: ['barba'] }],
-  ['camila_souza', 4760, { p: 'f', skin: 1, hair: 'longo', hc: 6, eye: 2, gar: 'camiseta', c1: 4, c2: 0, acc: ['oculos'] }],
-  ['lucas_ferreira', 4180, { p: 'm', skin: 3, hair: 'curto', hc: 2, eye: 0, gar: 'camisa', c1: 8, c2: 3, acc: ['bone'] }],
-  ['mariana_rocha', 3650, { p: 'f', skin: 5, hair: 'trancas', hc: 0, eye: 0, gar: 'moletom', c1: 6, c2: 1, acc: [] }],
-  ['diego_alves', 3090, { p: 'n', skin: 2, hair: 'cachos', hc: 9, eye: 5, gar: 'jaqueta', c1: 7, c2: 1, acc: ['brinco'] }],
-  ['ana_carolina', 2540, { p: 'f', skin: 0, hair: 'rabo', hc: 5, eye: 3, gar: 'vestido', c1: 3, c2: 0, acc: ['laco'] }],
-  ['pedro_henrique', 1980, { p: 'm', skin: 4, hair: 'cachos', hc: 1, eye: 1, gar: 'camiseta', c1: 9, c2: 2, acc: ['mochila'] }],
-  ['juliana_costa', 1410, { p: 'f', skin: 3, hair: 'chanel', hc: 8, eye: 4, gar: 'camisa', c1: 7, c2: 4, acc: [] }]
+  ['rafa_mendes', 6420, { p: 'm', skin: 2, hair: 'topete', hc: 1, eye: 0, gar: 'jaqueta', c1: 5, c2: 0, h: 0, t: 4, x: 0, acc: [] }],
+  ['beatriz.lima', 5870, { p: 'f', skin: 4, hair: 'black', hc: 0, eye: 1, gar: 'vestido', c1: 2, c2: 0, h: 24, t: 9, x: 2, acc: ['brinco'] }],
+  ['thiago_caxias', 5310, { p: 'm', skin: 6, hair: 'raspado', hc: 0, eye: 0, gar: 'moletom', c1: 1, c2: 1, h: 29, t: 17, x: 0, acc: ['barba', 'boinaazul'] }],
+  ['camila_souza', 4760, { p: 'f', skin: 1, hair: 'longo', hc: 3, eye: 2, gar: 'camiseta', c1: 4, c2: 0, h: 7, t: 6, x: 11, acc: [] }],
+  ['lucas_ferreira', 4180, { p: 'm', skin: 3, hair: 'curto', hc: 2, eye: 0, gar: 'camisa', c1: 8, c2: 3, h: 1, t: 14, x: 1, acc: [] }],
+  ['mariana_rocha', 3650, { p: 'f', skin: 5, hair: 'trancas', hc: 0, eye: 0, gar: 'moletom', c1: 6, c2: 1, h: 11, t: 7, x: 11, acc: ['mochila'] }],
+  ['diego_alves', 3090, { p: 'n', skin: 2, hair: 'cachos', hc: 2, eye: 5, gar: 'jaqueta', c1: 7, c2: 1, h: 15, t: 15, x: 7, acc: ['oculos'] }],
+  ['ana_carolina', 2540, { p: 'f', skin: 0, hair: 'rabo', hc: 4, eye: 3, gar: 'vestido', c1: 3, c2: 0, h: 4, t: 29, x: 2, acc: ['presilha'] }],
+  ['pedro_henrique', 1980, { p: 'm', skin: 4, hair: 'cachos', hc: 1, eye: 1, gar: 'camiseta', c1: 9, c2: 2, h: 26, t: 0, x: 0, acc: ['mochila'] }],
+  ['juliana_costa', 1410, { p: 'f', skin: 3, hair: 'chanel', hc: 1, eye: 4, gar: 'camisa', c1: 7, c2: 4, h: 35, t: 24, x: 11, acc: ['fones'] }]
 ].map(([u, g, c]) => ({ u, g, c }));
 const SIM_SCORES = {rafa_mendes: {principal: 29940, especial: 9470, dia_01_01: 6690, corrida: 8980, pet: 5590, impostor: 3530}, 'beatriz.lima': {principal: 27620, especial: 7180, dia_01_01: 6250, corrida: 8820, pet: 5110, impostor: 3720}, thiago_caxias: {principal: 26140, especial: 6550, dia_01_01: 6030, corrida: 7390, pet: 4050, impostor: 2940}, camila_souza: {principal: 20960, especial: 6280, dia_01_01: 5240, corrida: 8320, pet: 3990, impostor: 2810}, lucas_ferreira: {principal: 17430, especial: 5780, dia_01_01: 5610, corrida: 7660, pet: 2720, impostor: 2600}, mariana_rocha: {principal: 15490, especial: 4970, dia_01_01: 3910, corrida: 7130, pet: 2510, impostor: 2490}, diego_alves: {principal: 13930, especial: 3430, dia_01_01: 4120, corrida: 5260, pet: 2030, impostor: 2130}, ana_carolina: {principal: 11980, especial: 3060, dia_01_01: 3270, corrida: 3720, pet: 1880, impostor: 1490}, pedro_henrique: {principal: 9520, especial: 2750, dia_01_01: 2310, corrida: 2800, pet: 1450, impostor: 970}, juliana_costa: {principal: 6370, especial: 1660, dia_01_01: 1830, corrida: 2500, pet: 930, impostor: 810}};
 SIM.forEach(s => regChar('@' + s.u, s.c, pick(['#2d6fb8', '#a8455e', '#8c5ad8', '#2f9e6e'])));
